@@ -102,7 +102,8 @@ enum class Tag : uint16_t {
     kRide = 85,          // the ride drill: a step's word in the top byte, its value below it
     kWire = 86,          // the wire drill: the host's running number, sent behind what the guest is then asked about
     kLightning = 89,    // the lightning drill: the host's mark behind its strikes
-    kCount = 90,
+    kCarCharger = 90,   // the car charger drill: the charger the host names, the client's step words
+    kCount = 91,
 };
 
 // kGrime's tokens: the client's last stroke is made and every ask it sent is ahead of this marker on the ordered stream
