@@ -218,6 +218,7 @@
 #include "coop/dev/join_pose_drill.h"  // [dev] a joiner seen at once under a flesh rain
 #include "coop/dev/flesh_rain_drill.h"  // [dev] the host's flesh rain falls on every player
 #include "coop/dev/argy_drill.h"  // [dev] the shrimp ritual's spawner, set off by a client
+#include "coop/dev/shrimp_eater_drill.h"  // [dev] the Arirals' shrimp judged when it is eaten
 #include "coop/dev/pried_drill.h"  // [dev] a plank, a radiator and a security TV pried, judged from the host
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
 #include "coop/dev/velocity_stick_drill.h"  // [dev] a thrown blade's stick, judged from the host
@@ -238,6 +239,8 @@
 #include "coop/dev/ragdoll_body_drill.h"  // [dev] how a viewer shows a fallen peer: rises, ends, recovers, joins, the receive caps
 #include "coop/dev/wisp_hunt_drill.h"  // [dev] a killer wisp hunts the client it picked
 #include "coop/dev/gray_ball_drill.h"  // [dev] a Gray and a scout ball look and sound on a client
+#include "coop/dev/world_speed_drill.h"
+#include "coop/dev/skullzone_drill.h"
 #include "coop/net/session.h"
 
 namespace coop::dev::dev_lanes {
@@ -456,6 +459,8 @@ void EndSession() {
     coop::dev::pry_drill::OnDisconnect();  // [dev] back to the first step, the watch emptied
     coop::dev::crowbarpry_drill::OnDisconnect();  // [dev] the host's board is destroyed, both halves start over
     coop::dev::oven_progress_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::skullzone_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::world_speed_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::falling_body_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::cookier_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::possessor_drill::OnDisconnect();  // [dev] back to the first step
@@ -464,6 +469,7 @@ void EndSession() {
     coop::dev::join_pose_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::flesh_rain_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::argy_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::shrimp_eater_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::pried_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::wisp_zap_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::velocity_stick_drill::OnDisconnect();  // [dev] back to the first step

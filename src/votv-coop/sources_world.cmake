@@ -15,6 +15,7 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/hexpillar_sync.cpp
     src/coop/world/hole_sync.cpp
     src/coop/world/flyover_sync.cpp
+    src/coop/world/world_speed_sync.cpp
     src/coop/world/sirenpost_sync.cpp
     src/coop/world/wanderer_sync.cpp
     src/coop/world/sound_relay.cpp
@@ -110,7 +111,10 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/screen_visit_sync.cpp
     src/coop/world/flesh_rain_sync.cpp
     src/coop/world/argy_spawner.cpp
+    src/coop/world/shrimp_eater.cpp
     src/coop/world/skele_chair_sync.cpp
+    src/coop/world/story_trigger_sync.cpp
+    src/coop/world/skullzone_sync.cpp
     src/coop/world/fridge_knock_sync.cpp
     src/coop/world/bury/bury_choke.cpp
     src/coop/world/bury/bury_client.cpp

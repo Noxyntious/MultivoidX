@@ -460,9 +460,11 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/cookier_drill.cpp
     src/coop/dev/possessor_drill.cpp
     src/coop/dev/child_prop_drill.cpp
+    src/coop/dev/world_speed_drill.cpp
     src/coop/dev/pried_drill.cpp
     src/coop/dev/screen_visit_drill.cpp
     src/coop/dev/wisp_zap_drill.cpp
+    src/coop/dev/skullzone_drill.cpp
     src/coop/dev/pried_drill_fixture.cpp
     src/coop/dev/pry_drill.cpp
     src/coop/dev/recycled_slot_drill.cpp
@@ -618,6 +620,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/bulk_record_drill.cpp
     src/coop/dev/bulk_record_drill_put.cpp
     src/coop/dev/drive_deny_drill.cpp
+    src/coop/dev/story_trigger_drill.cpp
     src/coop/dev/a1_drill.cpp
     src/coop/dev/lobby_facts_drill.cpp
     src/coop/dev/dingus_drill.cpp

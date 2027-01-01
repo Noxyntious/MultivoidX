@@ -333,20 +333,10 @@ on the host alone, so a client had the cookies without the steps. The host's Coo
 walks (`coop/world/cookier_sync`): a client's copy, a joiner's too, goes the host's path with its steps, and ends with the walk. The save keeps a walk in progress and its load runs it on, so a mid-walk joiner's own
 Cookier walked too, its cookies its own; a client's own run is refused. `[V]` (`coop/dev/cookier_drill`; red `cookier_red=walk`: no Cookier on a client).
 
-### The basement fridge and the skeleton chair
+### The story's scenes
 
-The basement fridge (`fridgeGlow_C`) rolls its own knocks on each machine: past day 14 its `timer_3knock` may run
-`startKnocking` once a session (three knocks with a world camera shake each, then the figure), and its
-`timer_removeObscurity` may run `knockObscurity` (a quieter knock). A client refuses both timers; the host's fridge is the
-one, and `coop/world/fridge_knock_sync` sends a knock that started (`knocked` set: EventCue 133; `knockamount` spent: 134,
-its volume and pitch), which the client plays on its own fridge. A joiner whose world-ready finds the host's fridge
-mid-knock (`knocking` set) is sent 133 and runs the knock from its start; the quiet knock is one sound with no state
-that stands, so a joiner is sent none `[?]`. The centre chair's skeleton (`triggerBase_skeleChair_C::runTrigger`, a level
-box touched once) is the host's too (`coop/world/skele_chair_sync`, EventCue 141): a client's own run is refused, the host's
-run is sent at the trigger's place and run once on each client unless a skeleton already sits there, and a joiner is sent
-it while the host's skeleton stands. The skeleton is a plain actor the game does not save, so the cue is its only carrier
-`[?]`. The drill is `coop/dev/event_cue_drill` (arms `fridge`, `fridge_quiet`, `skeleton`, `join_fridge`, `join_skeleton`;
-red: the client's `event_cue_send_off`); its rig proof is owed `[?]`.
+The basement fridge, the centre chair's skeleton, the skull ritual, the blood skeleton, the steppers and the Rozital ship:
+[story-scenes.md](story-scenes.md).
 
 ### The ambient UFOs
 
@@ -470,6 +460,25 @@ the host as edits. `[V]` on the rig (`harness/autotest/autotest_farm_harvest.cpp
 and taken by each peer; a client's press on a crop takes and sends the ask, the host runs it, and the host's yield stands on the client. Tests:
 `harness/autotest/autotest_plant_state.cpp`, `harness/autotest/autotest_farm_harvest.cpp`.
 
+### The Arirals' shrimp
+
+From day 11 the Arirals eat a shrimp pack left out: `shrimpEaterMaster_C`'s `eat`, every 15 s, takes the shrimp nearest
+the last one it ate and, unless player 0 is within 100 m of that spot or the shrimp was rendered in the last 5 s, plays
+the eat sound, leaves an empty pack and destroys the shrimp (a loyal reputation stops it). Every peer ran its own against
+its own player: a client's eat destroyed the shrimp for everyone through the prop destroy seam, its empty pack stayed on
+that client, and a shrimp beside a client was eaten by the host's. The eater is the host's
+(`coop/world/shrimp_eater`): a client's `eat` is refused. On the host one eat makes up to two attempts, the second
+from the new last spot, and every attempt that could eat asks the shrimp's `WasRecentlyRendered` once: the mod answers
+true, so the game leaves the shrimp by its own branch, while a client's player is within 100 m of the eater's last spot
+or has the shrimp in view. Two differences from the game: the view is a cone, within 60 degrees of the streamed aim and
+out to 300 m, with no test for walls, and it is asked at that moment, not over the last 5 s. A host without clients plays
+the game's own rule. Nothing is kept between eats, so a joiner needs no seed, and a client keeps shrimp from the moment
+its body stands on the host. `[?]` the contributor's own run of the first form, which kept a shrimp seen in the last
+5 s: a shrimp beside slot 1 was eaten within 15 s before and kept after, one 150 m from every player was eaten once, by
+the host, and all three peers ended on the same 2 shrimps and 9 empty packs, where before they ended on 10 and 11. The
+two-player drill is `coop/dev/shrimp_eater_drill` (`shrimp_eater_drill`, reds `shrimp_keep_off=near|view|second` and
+`shrimp_client_eats`), and its run passes `[V]`.
+
 ## Who owns what
 
 | State | Owner | Shape |
@@ -497,6 +506,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | emails, the daily task | the host | one reflected append; a change-hash poll |
 | the sleep events: a wake event run for a client, the waiting dreamer, a claim of its dream | the host | a client's wake and nightmare take them; the host runs the event and judges the claim |
 | a host-only event's count | the host | its first begin and last end sent; a client registers one stand-in event |
+| the Arirals' shrimp eater | the host | a client's `eat` refused; the host's refused near or in view of a client's player |
 
 ## Wire messages
 
@@ -572,4 +582,5 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the Cookier | `coop/world/cookier_sync` |
 | the sleep events | `coop/world/sleep_events`, `ue_wrap/actors/sleep_event_actors`; `coop/dev/sleep_events_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |
+| the Arirals' shrimp | `coop/world/shrimp_eater`; `coop/dev/shrimp_eater_drill` |
 | tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the lightning rod drill, `coop/dev/rod_strike_drill` (reds in `rod_strike_red`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`) |

@@ -65,6 +65,8 @@ set(VOTVCOOP_SOURCES_UE_WRAP_1
     src/ue_wrap/actors/container_view.cpp
     src/ue_wrap/actors/floppy_disc.cpp
     src/ue_wrap/actors/sleepingbag.cpp
+    src/ue_wrap/actors/skullzone.cpp
+    src/ue_wrap/actors/stepper.cpp
     src/ue_wrap/actors/notebook.cpp
     src/ue_wrap/actors/hook.cpp
     src/ue_wrap/actors/nametag.cpp
@@ -297,6 +299,7 @@ set(VOTVCOOP_SOURCES_UE_WRAP_2
     src/ue_wrap/world/map_assets.cpp
     src/ue_wrap/world/world_singleton.cpp
     src/ue_wrap/world/world_instances.cpp
+    src/ue_wrap/world/roz_ship.cpp
     src/ue_wrap/world/game_rules.cpp
     src/ue_wrap/world/upgrades.cpp
     src/ue_wrap/world/game_rules_pane.cpp

@@ -522,7 +522,7 @@ enum class ReliableKind : uint16_t {
     RoachState = 92,
 
     // Client to host: a roach was eaten or stomped locally, the one the last snapshot had at this position;
-    // the host deletes its nearest roach. RoachConsumedPayload.
+    // the host deletes its nearest roach, leaving its husk for a crushed one. RoachConsumedPayload.
     RoachConsumed = 93,
 
     // From the owning peer, relayed: my own stalker entity exists at this pose, keyed by (sender
@@ -2055,6 +2055,10 @@ enum class ReliableKind : uint16_t {
     // host's carries the holder's slot, its own tools' too. Not relayed; not pre-world. Late join: the host sends every lit
     // state at the joiner's world-ready. HandToolShowPayload.
     HandToolShow = 646,
+    // HOST->CLIENTS: the world's speed a time clock's timeline set on the host, or its wake put back
+    // (coop/world/world_speed_sync). Host authored: a client's copy is refused at the host's receive edge; never relayed;
+    // not pre-world. Late join: sent at the joiner's world-ready while the clock's speed stands. WorldSpeedPayload.
+    WorldSpeed = 670,
 };
 
 #pragma pack(push, 1)
@@ -4599,8 +4603,10 @@ static_assert(sizeof(RoachStatePayload) <= 256 - 20 - 8,
 // A local roach consumption (RoachConsumed): where the last snapshot had the roach.
 struct RoachConsumedPayload {
     float x, y, z;        // the consumed roach's location in the last snapshot applied
+    uint8_t husk;         // 1: the client's game was leaving a husk for it (a crush), which the host makes; else 0
+    uint8_t _pad[3];      // zero on the wire
 };
-static_assert(sizeof(RoachConsumedPayload) == 12, "RoachConsumedPayload must be 12 bytes");
+static_assert(sizeof(RoachConsumedPayload) == 16, "RoachConsumedPayload must be 16 bytes");
 
 // The owner-entity lane (OwnerEntitySpawn/Pose/Destroy): identity is (sender slot, seq); the lane
 // is a self-contained per-owner display mirror outside the element registry.
@@ -5079,6 +5085,13 @@ struct WindowDrawPayload {
 };
 static_assert(sizeof(WindowDrawPayload) == 44, "WindowDrawPayload must be 44 bytes");
 static_assert(sizeof(WindowDrawPayload) <= 256 - 20 - 8, "WindowDrawPayload must fit in one reliable datagram");
+
+// The host's world speed (WorldSpeed): its global time dilation. The engine clamps one to at most 20.
+struct WorldSpeedPayload {
+    float speed;  // 4 -- the dilation, 1 the world's own
+};
+static_assert(sizeof(WorldSpeedPayload) == 4, "WorldSpeedPayload must be 4 bytes");
+inline constexpr float kWorldSpeedMax = 20.f;
 
 // A client's ask for the window's picture (WindowWant): the window's key, the same hash WindowDraw carries.
 struct WindowWantPayload {

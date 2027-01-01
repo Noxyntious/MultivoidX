@@ -74,6 +74,8 @@
 #include "coop/world/flesh_rain_sync.h"
 #include "coop/world/argy_spawner.h"
 #include "coop/world/skele_chair_sync.h"
+#include "coop/world/story_trigger_sync.h"
+#include "coop/world/skullzone_sync.h"
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/craft_sync.h"
 #include "coop/interactables/woodchipper_sync.h"
@@ -91,6 +93,7 @@
 #include "coop/props/bucket_sync.h"
 #include "coop/props/child_prop_break.h"
 #include "coop/world/media_device_sync.h"  // every radio again
+#include "coop/props/hung_props.h"
 #include "coop/props/prop_drive_host.h"    // HOST: the props a hook drags, streamed while they move
 #include "coop/interactables/verb_lanes.h"  // the interactable lanes on a device's own verbs, at the script gate
 #include "coop/creatures/kerfus_lanes.h"  // the plain kerfur: its brain on the host, its state and drive, its verbs
@@ -137,6 +140,7 @@
 #include "coop/world/weather_sync.h"
 #include "coop/world/zero_gravity_show.h"
 #include "ue_wrap/core/hot_path_guard.h"
+#include "coop/world/world_speed_sync.h"
 #include "ue_wrap/core/log.h"
 
 #include <chrono>
@@ -214,6 +218,7 @@ void ConnectReplayForSlot(int slot) {
     coop::child_prop_break::OnPeerWorldReady(static_cast<uint8_t>(slot));  // every bunkhouse door broken in this world
     coop::bucket_sync::OnPeerWorldReady(slot);  // every bucket's water and concrete
     coop::argy_spawner::OnPeerWorldReady(slot);  // the shrimp ritual's spawner reads the player nearest it
+    coop::hung_props::OnPeerWorldReady();  // the joiner's copies of what hangs are awake: each gets a row of the drive
     coop::prop_drive_host::OnPeerWorldReady();  // every driven prop's pose again, so the joiner parks the resting ones the delta gate would never send it
     coop::kerfus_lanes::OnPeerWorldReady(slot);  // and every Kerfus's on, charging and energy
     coop::sat_console_sync::OnPeerWorldReady(slot);  // every SAT console's lines and busy flag
@@ -242,6 +247,7 @@ void ConnectReplayForSlot(int slot) {
     coop::host_event_presence::SendJoin(slot);                   // and a host-only event, while one runs
     coop::arir_tower_ship_sync::SendJoin(slot);                  // and the tower's Ariral ship, while it is up
     coop::zero_gravity_show::SendJoin(slot);                     // and the zero gravity event's ship, while it runs
+    coop::world_speed_sync::SendJoin(slot);                      // and a time clock's world speed, while it stands
     coop::hole_sync::SendJoin(slot);                             // and the Igetis's walk to the device, while it walks
     coop::sirenpost_sync::SendJoin(slot);                        // and the siren post's place
     coop::wanderer_sync::SendJoin(slot);                         // and the Anomalous wanderers' places
@@ -249,6 +255,8 @@ void ConnectReplayForSlot(int slot) {
     coop::screen_visit_sync::SendJoin(slot);                     // and the main desk's visitors that stand
     coop::skele_chair_sync::SendJoin(slot);                      // and the skeleton in the centre chair
     coop::flesh_rain_sync::SendJoin(slot);                       // and a flesh rain, while one falls
+    coop::story_trigger_sync::SendJoin(slot);                    // and the skeleton's blood and the Rozital ship
+    coop::skullzone_sync::SendJoin(slot);                        // and the skull ritual's state
     coop::fridge_knock_sync::SendJoin(slot);                     // and the basement fridge, while it is mid-knock
     coop::craft_sync::SendJoin(slot);                            // and every recipe the host's save learned
     coop::atv_host_sync::QueueConnectBroadcastForSlot(slot);  // every ATV's host state again
