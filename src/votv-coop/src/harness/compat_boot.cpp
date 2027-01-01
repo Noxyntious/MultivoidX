@@ -2,6 +2,7 @@
 
 #include "harness/compat_boot.h"
 
+#include "coop/net/build_name.h"
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"
 #include "coop/game_build/game_build.h"
@@ -146,8 +147,8 @@ void EngineSection() {
 void WriteBuild() {
     const GB::Detected& d = GB::Running();
     char made[128];
-    std::snprintf(made, sizeof made, "Multivoid %s b%u is made for VOTV %s.", coop::version::kGameTarget,
-                  static_cast<unsigned>(coop::net::kProtocolVersion), coop::version::kGameTarget);
+    std::snprintf(made, sizeof made, "MultivoidX %s %s is made for VOTV %s.", coop::version::kGameTarget,
+                  coop::net::BuildName(coop::net::kProtocolVersion).c_str(), coop::version::kGameTarget);
     const std::string pak = d.id.pakRead ? HashHex(d.id.pakHash, sizeof d.id.pakHash)
                                          : std::string("not read (") + (d.id.pakProblem ? d.id.pakProblem : "?") + ")";
     char stamp[16];

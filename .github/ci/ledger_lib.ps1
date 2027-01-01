@@ -400,7 +400,7 @@ function ConvertTo-PackageVersion {
 # creating a SECOND package, and an author cannot delete a package.
 function Get-PackageZipName {
     param([Parameter(Mandatory)][string]$Version)
-    "Pelmentor-Multivoid-$Version.zip"
+    "Noxyntious-MultivoidX-$Version.zip"
 }
 
 # PNG IHDR width/height. Thunderstore requires icon.png to be EXACTLY 256x256 and the
@@ -460,14 +460,14 @@ function New-PackageManifest {
     # this string, and field reports kept being filed against limits a reader never saw,
     # so "in-progress" and the early-phase line now come before what the mod does.
     # Measured 212 of 250 with "0.9.0n".
-    $desc = "In-progress multiplayer mod for Voices of the Void, expect bugs. Host your save and " +
+    $desc = "Fork of Multivoid, a multiplayer mod for Voices of the Void, expect bugs. Host your save and " +
             "play the whole game together, 2 to 16 players: shared world, voice chat, join any " +
             "time. For VotV $GameTarget, modifies no game files."
     if ($desc.Length -gt 250) { throw "manifest description is $($desc.Length) chars, max is 250" }
     $obj = [ordered]@{
-        name           = 'Multivoid'
+        name           = 'MultivoidX'
         version_number = $Version
-        website_url    = 'https://multivoid.dev'
+        website_url    = 'https://github.com/Noxyntious/MultivoidX'
         description    = $desc
         dependencies   = @('Thunderstore-unreal_shimloader-1.1.7')
     }

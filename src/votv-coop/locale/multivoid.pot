@@ -399,6 +399,11 @@ msgstr ""
 
 #: src/ui/server_browser_pane.cpp
 #, c-format
+msgid "%1$s%2$s  -- incompatible version"
+msgstr ""
+
+#: src/ui/server_browser_pane.cpp
+#, c-format
 msgid "%1$s%2$s  -- the host must update"
 msgstr ""
 
@@ -2528,17 +2533,8 @@ msgstr ""
 msgid "Multivoid"
 msgstr ""
 
-#: src/coop/session/session_manager.cpp
-#, c-format
-msgid "Multivoid %1$s b%2$d%3$s%4$s"
-msgstr ""
-
 #: src/coop/net/end_reason.cpp
 msgid "Multivoid could not hook into this game version, so no multiplayer session can start. Check for a Multivoid update made for your game version."
-msgstr ""
-
-#: src/coop/session/host_start.cpp
-msgid "Multivoid game"
 msgstr ""
 
 #: src/ui/bug_report_window.cpp
@@ -2547,6 +2543,15 @@ msgstr ""
 
 #: src/ui/server_browser_native.cpp
 msgid "Multivoid: the multiplayer screen could not be built."
+msgstr ""
+
+#: src/coop/session/session_manager.cpp
+#, c-format
+msgid "MultivoidX %1$s %2$s%3$s%4$s"
+msgstr ""
+
+#: src/coop/session/host_start.cpp
+msgid "MultivoidX game"
 msgstr ""
 
 #: src/ui/moderation_window.cpp
@@ -5020,17 +5025,17 @@ msgstr ""
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
 msgstr ""
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
 msgstr ""
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
 msgstr ""
 
 #: src/ui/data_place_window.cpp
@@ -6279,6 +6284,10 @@ msgstr ""
 msgid "host"
 msgstr ""
 
+#: src/ui/server_browser_table.cpp
+msgid "incompatible version"
+msgstr ""
+
 #: src/ui/mod_settings/mod_settings_stage.cpp
 msgid "it cannot be empty"
 msgstr ""
@@ -6415,10 +6424,6 @@ msgstr ""
 
 #: src/ui/skins_screen/convert_page.cpp
 msgid "or type a path: .mdl or a folder"
-msgstr ""
-
-#: src/ui/server_browser_table.cpp
-msgid "other version"
 msgstr ""
 
 #: src/ui/browser_input_screens.cpp

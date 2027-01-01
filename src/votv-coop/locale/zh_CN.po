@@ -399,6 +399,11 @@ msgstr "%1$s%2$s——适用于其他游戏版本"
 
 #: src/ui/server_browser_pane.cpp
 #, c-format
+msgid "%1$s%2$s  -- incompatible version"
+msgstr "%1$s%2$s  —— 版本不兼容"
+
+#: src/ui/server_browser_pane.cpp
+#, c-format
 msgid "%1$s%2$s  -- the host must update"
 msgstr "%1$s%2$s  —— 房主需要更新"
 
@@ -2531,18 +2536,9 @@ msgstr "多人游戏：按键"
 msgid "Multivoid"
 msgstr "Multivoid"
 
-#: src/coop/session/session_manager.cpp
-#, c-format
-msgid "Multivoid %1$s b%2$d%3$s%4$s"
-msgstr "Multivoid %1$s b%2$d%3$s%4$s"
-
 #: src/coop/net/end_reason.cpp
 msgid "Multivoid could not hook into this game version, so no multiplayer session can start. Check for a Multivoid update made for your game version."
 msgstr "Multivoid 与此游戏版本不兼容，因此无法开始任何多人游戏。请查看是否有适配你游戏版本的 Multivoid 更新。"
-
-#: src/coop/session/host_start.cpp
-msgid "Multivoid game"
-msgstr "Multivoid 游戏"
 
 #: src/ui/bug_report_window.cpp
 msgid "Multivoid replaces other players' names, addresses and written text in its own log. UE4SS.log comes from other mods too: look through the file before you post it. What you type here is kept."
@@ -2551,6 +2547,15 @@ msgstr "Multivoid 会在自己的日志中替换其他玩家的名字、地址�
 #: src/ui/server_browser_native.cpp
 msgid "Multivoid: the multiplayer screen could not be built."
 msgstr "Multivoid：无法构建多人游戏界面。"
+
+#: src/coop/session/session_manager.cpp
+#, c-format
+msgid "MultivoidX %1$s %2$s%3$s%4$s"
+msgstr "MultivoidX %1$s %2$s%3$s%4$s"
+
+#: src/coop/session/host_start.cpp
+msgid "MultivoidX game"
+msgstr "MultivoidX 游戏"
 
 #: src/ui/moderation_window.cpp
 #, c-format
@@ -5030,18 +5035,18 @@ msgstr "之后对方可以为所有人（包括自己）开启作弊，并决定
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
-msgstr "这个 Multivoid（b%1$s）适用于 VOTV %2$s。你的游戏是 VOTV %3$s，版本比它新。"
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
+msgstr "这个 MultivoidX（%1$s）适用于 VOTV %2$s。你的游戏是 VOTV %3$s，版本比它新。"
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
-msgstr "这个 Multivoid（b%1$s）适用于 VOTV %2$s。你的游戏是 VOTV %3$s，版本比它旧。"
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
+msgstr "这个 MultivoidX（%1$s）适用于 VOTV %2$s。你的游戏是 VOTV %3$s，版本比它旧。"
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
-msgstr "这个 Multivoid（b%1$s）适用于 VOTV %2$s。它还没有在你的游戏版本上测试过。"
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
+msgstr "这个 MultivoidX（%1$s）适用于 VOTV %2$s。它还没有在你的游戏版本上测试过。"
 
 #: src/ui/data_place_window.cpp
 msgid "This PC has no drive with that letter."
@@ -6297,6 +6302,10 @@ msgstr "最高延迟 %d 毫秒"
 msgid "host"
 msgstr "房主"
 
+#: src/ui/server_browser_table.cpp
+msgid "incompatible version"
+msgstr "版本不兼容"
+
 #: src/ui/mod_settings/mod_settings_stage.cpp
 msgid "it cannot be empty"
 msgstr "不能为空"
@@ -6434,10 +6443,6 @@ msgstr "我这就来"
 #: src/ui/skins_screen/convert_page.cpp
 msgid "or type a path: .mdl or a folder"
 msgstr "或输入 .mdl 文件或文件夹的路径"
-
-#: src/ui/server_browser_table.cpp
-msgid "other version"
-msgstr "其他版本"
 
 #: src/ui/browser_input_screens.cpp
 msgid "password"

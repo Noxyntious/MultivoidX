@@ -46,12 +46,16 @@ std::wstring Lower(std::wstring s) {
 
 // Is `dirName` our own package's folder? Both install lanes are covered by one rule because both derive the name from the
 // package name we choose: the hand install uses multivoid (install.md), and a mod manager names each package
-// <Team>-<Name>, which for us is Pelmentor-Multivoid.
+// <Team>-<Name>, which for us is Noxyntious-MultivoidX. Multivoid's own names stay ours too: a hand install and a
+// person's own import may keep them.
 bool IsOurName(const std::wstring& dirName) {
     const std::wstring lower = Lower(dirName);
-    if (lower == L"multivoid") return true;
-    const std::wstring suffix = L"-multivoid";
-    return lower.size() > suffix.size() && lower.compare(lower.size() - suffix.size(), suffix.size(), suffix) == 0;
+    for (const std::wstring name : {L"multivoid", L"multivoidx"}) {
+        if (lower == name) return true;
+        const std::wstring suffix = L"-" + name;
+        if (lower.size() > suffix.size() && lower.compare(lower.size() - suffix.size(), suffix.size(), suffix) == 0) return true;
+    }
+    return false;
 }
 
 bool IsShippedMod(const std::wstring& dirName) {

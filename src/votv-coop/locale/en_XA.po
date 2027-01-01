@@ -323,6 +323,10 @@ msgid "%1$s%2$s  -- built for a different game version"
 msgstr "[[%1$s%2$s  -- built for a different game version]]"
 
 #, c-format
+msgid "%1$s%2$s  -- incompatible version"
+msgstr "[[%1$s%2$s  -- incompatible version]]"
+
+#, c-format
 msgid "%1$s%2$s  -- the host must update"
 msgstr "[[%1$s%2$s  -- the host must update]]"
 
@@ -1965,21 +1969,21 @@ msgstr "[[Multiplayer: Keys]]"
 msgid "Multivoid"
 msgstr "[[Multivoid]]"
 
-#, c-format
-msgid "Multivoid %1$s b%2$d%3$s%4$s"
-msgstr "[[Multivoid %1$s b%2$d%3$s%4$s]]"
-
 msgid "Multivoid could not hook into this game version, so no multiplayer session can start. Check for a Multivoid update made for your game version."
 msgstr "[[Multivoid could not hook into this game version, so no multiplayer session can start. Check for a Multivoid update made for your game version.]]"
-
-msgid "Multivoid game"
-msgstr "[[Multivoid game]]"
 
 msgid "Multivoid replaces other players' names, addresses and written text in its own log. UE4SS.log comes from other mods too: look through the file before you post it. What you type here is kept."
 msgstr "[[Multivoid replaces other players' names, addresses and written text in its own log. UE4SS.log comes from other mods too: look through the file before you post it. What you type here is kept.]]"
 
 msgid "Multivoid: the multiplayer screen could not be built."
 msgstr "[[Multivoid: the multiplayer screen could not be built.]]"
+
+#, c-format
+msgid "MultivoidX %1$s %2$s%3$s%4$s"
+msgstr "[[MultivoidX %1$s %2$s%3$s%4$s]]"
+
+msgid "MultivoidX game"
+msgstr "[[MultivoidX game]]"
 
 #, c-format
 msgid "Mute %s?"
@@ -3860,16 +3864,16 @@ msgid "They can then turn cheats on for everyone, themselves included, and choos
 msgstr "[[They can then turn cheats on for everyone, themselves included, and choose who may use them.]]"
 
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
-msgstr "[[This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version.]]"
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
+msgstr "[[This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version.]]"
 
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
-msgstr "[[This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version.]]"
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
+msgstr "[[This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version.]]"
 
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
-msgstr "[[This Multivoid (b%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on.]]"
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
+msgstr "[[This MultivoidX (%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on.]]"
 
 msgid "This PC has no drive with that letter."
 msgstr "[[This PC has no drive with that letter.]]"
@@ -4828,6 +4832,9 @@ msgstr "[[highest ping %d ms]]"
 msgid "host"
 msgstr "[[host]]"
 
+msgid "incompatible version"
+msgstr "[[incompatible version]]"
+
 msgid "it cannot be empty"
 msgstr "[[it cannot be empty]]"
 
@@ -4931,9 +4938,6 @@ msgstr "[[on my way]]"
 
 msgid "or type a path: .mdl or a folder"
 msgstr "[[or type a path: .mdl or a folder]]"
-
-msgid "other version"
-msgstr "[[other version]]"
 
 msgid "password"
 msgstr "[[password]]"

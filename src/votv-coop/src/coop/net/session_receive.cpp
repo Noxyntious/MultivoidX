@@ -3,6 +3,7 @@
 // goes through (the header checks, the stream stores, the reliable inbox, the relay fan-out).
 // The send paths and the net thread's loop stay in session.cpp.
 
+#include "coop/net/build_name.h"
 #include "coop/net/session.h"
 #include "coop/net/rpg_pose_receive.h"
 
@@ -209,8 +210,9 @@ void Session::HandleMessage(int peerSlot, uint32_t hConn, const void* data, int 
                         Describe(EndReason::BuildMismatch).id);
                 Kick(peerSlot, EndReason::BuildMismatch, reason);
             } else if (peerSlot == 0) {
-                const EndReason code = peerVer > kProtocolVersion ? EndReason::HostNewer
-                                                                  : EndReason::HostOlder;
+                const EndReason code = IsForkBuild(peerVer) != IsForkBuild(kProtocolVersion) ? EndReason::BuildMismatch
+                                       : peerVer > kProtocolVersion                            ? EndReason::HostNewer
+                                                                                               : EndReason::HostOlder;
                 UE_LOGW("net: %s -- leaving the host [%s]", reason, Describe(code).id);
                 LeaveHost(code, reason);
             }

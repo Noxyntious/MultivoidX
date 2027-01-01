@@ -2,6 +2,7 @@
 // a Join by IP to an address and a P2P connect to an identity, the join password the prompt lends
 // them, and the version pre-flight a lobby join makes first. The host lane is session_manager.cpp.
 
+#include "coop/net/build_name.h"
 #include "coop/session/session_manager.h"
 #include "coop/game_build/game_build.h"
 
@@ -132,12 +133,16 @@ PreflightVerdict VersionMismatchVerdict(const std::string& hostGame, int hostPro
         return {net::EndReason::GameVersionMismatch,
                 "host plays VOTV " + coop::game_build::VersionText(hostGameBuild) + ", you have VOTV " +
                     coop::game_build::VersionText(coop::game_build::Running().id.key)};
+    case VersionTier::OtherMod:
+        return {net::EndReason::BuildMismatch,
+                std::string("incompatible version: host runs ") + net::ModName(hostProto) + " " + net::BuildName(hostProto) +
+                    ", you run " + net::ModName(net::kProtocolVersion) + " " + net::BuildName(net::kProtocolVersion)};
     case VersionTier::HostOlder:
     case VersionTier::HostNewer: {
         const bool hostNewer = hostProto > static_cast<int>(net::kProtocolVersion);
         return {hostNewer ? net::EndReason::HostNewer : net::EndReason::HostOlder,
-                std::string("host runs b") + std::to_string(hostProto) + ", you run b" +
-                    std::to_string(net::kProtocolVersion) +
+                std::string("host runs ") + net::BuildName(hostProto) + ", you run " +
+                    net::BuildName(net::kProtocolVersion) +
                     (hostNewer ? std::string(" -- update: ") + net::kReleasesUrl : "")};
     }
     case VersionTier::Compatible:
@@ -225,7 +230,8 @@ VersionTier VersionMismatchTier(const std::string& hostGame, int hostProto, cons
     // Tier 1b, the game each side runs: one Multivoid on two different games. The row's key, when the
     // master lists it; the Join's own gate compares it either way.
     if (coop::game_build::DiffersFromOurs(hostGameBuild)) return VersionTier::GameBuild;
-    // Tier 2, the build (the wire revision).
+    // Tier 2, the build (the wire revision). A build of the other mod is neither older nor newer: no update joins them.
+    if (hostProto > 0 && net::IsForkBuild(hostProto) != net::IsForkBuild(net::kProtocolVersion)) return VersionTier::OtherMod;
     if (hostProto > 0 && hostProto != static_cast<int>(net::kProtocolVersion))
         return hostProto > static_cast<int>(net::kProtocolVersion) ? VersionTier::HostNewer : VersionTier::HostOlder;
     return VersionTier::Compatible;

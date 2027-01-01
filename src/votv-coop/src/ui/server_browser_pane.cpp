@@ -4,6 +4,7 @@
 
 #include "l10n/l10n.h"
 
+#include "coop/net/build_name.h"
 #include "coop/dev/connwords_drill.h"    // the red arm that takes the connection word from the counts
 #include "coop/game_build/game_build.h"
 #include "coop/net/lobby_client.h"
@@ -237,7 +238,7 @@ std::string VersionLine(const coop::net::lobby::LobbyRow& r, bool& bad) {
     const sm::VersionTier tier = sm::VersionMismatchTier(r.game, r.proto, r.gameBuild);
     bad = tier != sm::VersionTier::Compatible;
     const std::string which = r.game.empty() ? (r.version.empty() ? std::string(l10n::T("unknown")) : r.version) : r.game;
-    const std::string build = r.proto > 0 ? " b" + std::to_string(r.proto) : std::string();
+    const std::string build = r.proto > 0 ? " " + coop::net::BuildName(r.proto) : std::string();
     char out[256];
     switch (tier) {
     case sm::VersionTier::GameTarget:
@@ -246,6 +247,9 @@ std::string VersionLine(const coop::net::lobby::LobbyRow& r, bool& bad) {
     case sm::VersionTier::GameBuild:
         l10n::Fmt(out, sizeof(out), l10n::T("%1$s%2$s  -- the host's game is VOTV %3$s"), which.c_str(), build.c_str(),
                   coop::game_build::VersionText(r.gameBuild).c_str());
+        break;
+    case sm::VersionTier::OtherMod:
+        l10n::Fmt(out, sizeof(out), l10n::T("%1$s%2$s  -- incompatible version"), which.c_str(), build.c_str());
         break;
     case sm::VersionTier::HostOlder:
         l10n::Fmt(out, sizeof(out), l10n::T("%1$s%2$s  -- the host must update"), which.c_str(), build.c_str());
@@ -568,7 +572,7 @@ void Sync() {
     g_fGame.Show(true);
     g_fGame.Set(r.gameBuild.empty() ? r.game : coop::game_build::VersionText(r.gameBuild));
     g_fMultivoid.Show(true);
-    const std::string build = r.proto > 0 ? "b" + std::to_string(r.proto) : r.version;
+    const std::string build = r.proto > 0 ? coop::net::BuildName(r.proto) : r.version;
     const bool unsignedBuild = r.build == coop::roster_ledger::BuildMark::Unsigned;
     char buildLine[256];
     const bool worded =

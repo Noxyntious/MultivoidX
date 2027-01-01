@@ -23,12 +23,12 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "ProductName", "Multivoid"
+            VALUE "ProductName", "MultivoidX"
             VALUE "InternalName", "multivoid"
             VALUE "OriginalFilename", "main.dll"
-            VALUE "FileDescription", "Multivoid - Voices of the Void co-op mod"
-            VALUE "ProductVersion", "@VOTVCOOP_GAME_TARGET@ b@VOTVCOOP_BUILD@"
-            VALUE "FileVersion", "@VOTVCOOP_GAME_TARGET@ b@VOTVCOOP_BUILD@"
+            VALUE "FileDescription", "MultivoidX - Voices of the Void co-op mod (a fork of Multivoid)"
+            VALUE "ProductVersion", "@VOTVCOOP_GAME_TARGET@ mvx@VOTVCOOP_BUILD@"
+            VALUE "FileVersion", "@VOTVCOOP_GAME_TARGET@ mvx@VOTVCOOP_BUILD@"
         END
     END
     BLOCK "VarFileInfo"

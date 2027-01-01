@@ -4,6 +4,7 @@
 
 #include "l10n/l10n.h"
 
+#include "coop/net/build_name.h"
 #include "coop/game_build/game_build.h"
 #include "coop/session/session_manager.h"
 #include "coop/text/utf8_codec.h"       // the one owner of text encoding
@@ -42,7 +43,7 @@ constexpr float kDividerPx = 2.f;
 constexpr float kLockCellW = 28.f;
 constexpr float kLockGlyph = 18.f;
 constexpr float kPlayersW  = 96.f;
-constexpr float kVersionW  = 136.f;
+constexpr float kVersionW  = 192.f;   // "! incompatible version"
 constexpr int32_t kNamePx = 16, kCellPx = 15, kHeaderPx = 16;
 constexpr float kCellInsetPx = 6.f;
 // A row goes dim when its host has stopped checking in: the master reaps a silent host at a measured 111-116 s (three 30 s
@@ -278,9 +279,9 @@ bool BuildRow(void* btn, RowW& w) {
 
 // What the join gate would say of this server, in the shortest true words: the version, or that it is another one.
 std::string VersionText(const Row& r, bool mismatch) {
-    if (mismatch) return std::string("! ") + l10n::T("other version");
+    if (mismatch) return std::string("! ") + l10n::T("incompatible version");
     const std::string which = r.game.empty() ? (r.version.empty() ? std::string(l10n::T("unknown")) : r.version) : r.game;
-    return which + (r.proto > 0 ? " b" + std::to_string(r.proto) : std::string());
+    return which + (r.proto > 0 ? " " + coop::net::BuildName(r.proto) : std::string());
 }
 
 void SetText(void* block, std::string& last, const std::string& utf8) {

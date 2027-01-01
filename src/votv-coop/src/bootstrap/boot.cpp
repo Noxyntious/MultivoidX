@@ -17,6 +17,7 @@
 #endif
 #include "ui/browser_input_screens.h"  // the input windows' table check
 #include "ui/game_build_dialog.h"    // the popup naming a game this Multivoid was not made for
+#include "coop/net/build_name.h"
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"
 #include "coop/dev/sound_device_drill.h"  // [dev] what the sound device drill arms at boot
@@ -144,7 +145,7 @@ void LogUe4ssPresence() {
 std::wstring BuildsSentence() {
     namespace GB = coop::game_build;
     const GB::Detected& d = GB::Running();
-    std::string mine = "This Multivoid (b" + std::to_string(coop::net::kProtocolVersion) + ") is made for VOTV " +
+    std::string mine = "This MultivoidX (" + coop::net::BuildName(coop::net::kProtocolVersion) + ") is made for VOTV " +
                        coop::version::kGameTarget + ". ";
     switch (d.kind) {
     case GB::Kind::Target:
@@ -210,8 +211,8 @@ DWORD WINAPI BootThread(LPVOID rawTag) {
     WriteMarker(entryTag);
     UE_LOGI("==== %s ====", coop::version::kDisplayLabel);
     // The Paper-pair identity line: game target + build number (= kProtocolVersion).
-    UE_LOGI("boot: Multivoid %s b%u", coop::version::kGameTarget,
-            static_cast<unsigned>(coop::net::kProtocolVersion));
+    UE_LOGI("boot: MultivoidX %s %s", coop::version::kGameTarget,
+            coop::net::BuildName(coop::net::kProtocolVersion).c_str());
     // Build triage lines: the compile time below, then build_trust's line with this DLL's own hash
     // and its type (release, signed by the test key, or unsigned and why). The exe identity
     // beside kGameTarget makes an install-skew report (mod built for cook X running on exe Y)

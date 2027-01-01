@@ -405,6 +405,11 @@ msgstr "%1$s%2$s  -- сборка для другой версии игры"
 
 #: src/ui/server_browser_pane.cpp
 #, c-format
+msgid "%1$s%2$s  -- incompatible version"
+msgstr "%1$s%2$s  -- несовместимая версия"
+
+#: src/ui/server_browser_pane.cpp
+#, c-format
 msgid "%1$s%2$s  -- the host must update"
 msgstr "%1$s%2$s  -- хосту нужно обновиться"
 
@@ -2561,18 +2566,9 @@ msgstr "Мультиплеер: Клавиши"
 msgid "Multivoid"
 msgstr "Multivoid"
 
-#: src/coop/session/session_manager.cpp
-#, c-format
-msgid "Multivoid %1$s b%2$d%3$s%4$s"
-msgstr "Multivoid %1$s b%2$d%3$s%4$s"
-
 #: src/coop/net/end_reason.cpp
 msgid "Multivoid could not hook into this game version, so no multiplayer session can start. Check for a Multivoid update made for your game version."
 msgstr "Multivoid не смог встроиться в эту версию игры, поэтому совместная игра невозможна. Проверьте, нет ли обновления Multivoid для вашей версии игры."
-
-#: src/coop/session/host_start.cpp
-msgid "Multivoid game"
-msgstr "Игра Multivoid"
 
 #: src/ui/bug_report_window.cpp
 msgid "Multivoid replaces other players' names, addresses and written text in its own log. UE4SS.log comes from other mods too: look through the file before you post it. What you type here is kept."
@@ -2581,6 +2577,15 @@ msgstr "Multivoid заменяет имена других игроков, ад�
 #: src/ui/server_browser_native.cpp
 msgid "Multivoid: the multiplayer screen could not be built."
 msgstr "Multivoid: не удалось построить экран мультиплеера."
+
+#: src/coop/session/session_manager.cpp
+#, c-format
+msgid "MultivoidX %1$s %2$s%3$s%4$s"
+msgstr "MultivoidX %1$s %2$s%3$s%4$s"
+
+#: src/coop/session/host_start.cpp
+msgid "MultivoidX game"
+msgstr "Игра MultivoidX"
 
 #: src/ui/moderation_window.cpp
 #, c-format
@@ -5064,18 +5069,18 @@ msgstr "Они смогут включить читы для всех, в том
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
-msgstr "Эта сборка Multivoid (b%1$s) сделана для VOTV %2$s. У вас VOTV %3$s -- более новая версия."
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."
+msgstr "Эта сборка MultivoidX (%1$s) сделана для VOTV %2$s. У вас VOTV %3$s -- более новая версия."
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
-msgstr "Эта сборка Multivoid (b%1$s) сделана для VOTV %2$s. У вас VOTV %3$s -- более старая версия."
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older version."
+msgstr "Эта сборка MultivoidX (%1$s) сделана для VOTV %2$s. У вас VOTV %3$s -- более старая версия."
 
 #: src/ui/game_build_dialog.cpp
 #, c-format
-msgid "This Multivoid (b%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
-msgstr "Эта сборка Multivoid (b%1$s) сделана для VOTV %2$s. У вас версия игры, на которой она не проверялась."
+msgid "This MultivoidX (%1$s) is made for VOTV %2$s. Your game is a version it has not been tested on."
+msgstr "Эта сборка MultivoidX (%1$s) сделана для VOTV %2$s. У вас версия игры, на которой она не проверялась."
 
 #: src/ui/data_place_window.cpp
 msgid "This PC has no drive with that letter."
@@ -6333,6 +6338,10 @@ msgstr "макс. пинг %d мс"
 msgid "host"
 msgstr "хост"
 
+#: src/ui/server_browser_table.cpp
+msgid "incompatible version"
+msgstr "несовместимая версия"
+
 #: src/ui/mod_settings/mod_settings_stage.cpp
 msgid "it cannot be empty"
 msgstr "поле не может быть пустым"
@@ -6470,10 +6479,6 @@ msgstr "уже иду"
 #: src/ui/skins_screen/convert_page.cpp
 msgid "or type a path: .mdl or a folder"
 msgstr "или впишите путь к .mdl или папке"
-
-#: src/ui/server_browser_table.cpp
-msgid "other version"
-msgstr "другая версия"
 
 #: src/ui/browser_input_screens.cpp
 msgid "password"

@@ -2,6 +2,7 @@
 
 #include "ui/game_build_dialog.h"
 
+#include "coop/net/build_name.h"
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"
 #include "coop/game_build/game_build.h"
@@ -42,7 +43,7 @@ void Continue() {
 // then the way out. One msgid per sentence, each argument once (the l10n grammar refuses an argument read twice).
 // Returns false when a format was refused (the selftest's question).
 bool ComposeBody(GB::Kind kind, const char* display, const char* version, unsigned lastBuild, std::string* out) {
-    const std::string build = std::to_string(coop::net::kProtocolVersion);
+    const std::string build = coop::net::BuildName(coop::net::kProtocolVersion);
     const char* target = coop::version::kGameTarget;
     char first[512] = {};
     char second[512] = {};
@@ -50,7 +51,7 @@ bool ComposeBody(GB::Kind kind, const char* display, const char* version, unsign
     switch (kind) {
     case GB::Kind::Newer:
         a = l10n::Fmt(first, sizeof first,
-                      l10n::T("This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."),
+                      l10n::T("This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, a newer version."),
                       build.c_str(), target, display);
         b = l10n::Fmt(second, sizeof second,
                       l10n::T("Multiplayer may not work: you may not see other players, and some features may be "
@@ -59,7 +60,7 @@ bool ComposeBody(GB::Kind kind, const char* display, const char* version, unsign
         break;
     case GB::Kind::Older:
         a = l10n::Fmt(first, sizeof first,
-                      l10n::T("This Multivoid (b%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older "
+                      l10n::T("This MultivoidX (%1$s) is made for VOTV %2$s. Your game is VOTV %3$s, an older "
                               "version."),
                       build.c_str(), target, display);
         if (lastBuild > 0) {
@@ -73,7 +74,7 @@ bool ComposeBody(GB::Kind kind, const char* display, const char* version, unsign
         break;
     case GB::Kind::Untested:
         a = l10n::Fmt(first, sizeof first,
-                      l10n::T("This Multivoid (b%1$s) is made for VOTV %2$s. Your game is a version it has not been "
+                      l10n::T("This MultivoidX (%1$s) is made for VOTV %2$s. Your game is a version it has not been "
                               "tested on."),
                       build.c_str(), target);
         b = l10n::Fmt(second, sizeof second, "%s",

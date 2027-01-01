@@ -1,6 +1,7 @@
 // coop/session/session_manager.cpp -- the session actions behind the menus: the update check, the version gate, the nickname and
 // the lobby list (the listing and the pending start are coop/session/host_state). The join lane is session_join.cpp. Master-server HTTP runs on detached workers.
 
+#include "coop/net/build_name.h"
 #include "coop/session/session_manager.h"
 #include "coop/game_build/game_build.h"
 
@@ -108,8 +109,8 @@ std::string DisplayVersion() {
         const std::string untested = spaced(coop::game_build::Running().kind == coop::game_build::Kind::Target
                                                 ? "" : l10n::T("(untested game version)"));
         char label[160];
-        l10n::Fmt(label, sizeof(label), l10n::T("Multivoid %1$s b%2$d%3$s%4$s"), coop::version::kGameTarget,
-                  static_cast<int>(net::kProtocolVersion), unsignedTag.c_str(), untested.c_str());
+        l10n::Fmt(label, sizeof(label), l10n::T("MultivoidX %1$s %2$s%3$s%4$s"), coop::version::kGameTarget,
+                  net::BuildName(net::kProtocolVersion).c_str(), unsignedTag.c_str(), untested.c_str());
         s_label = label;
         s_wordedAt = revision;
         s_marked = published;

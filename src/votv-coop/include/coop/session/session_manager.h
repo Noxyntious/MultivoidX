@@ -91,10 +91,11 @@ bool JoinLobby(const std::string& masterUrl, const std::string& lobbyId,
                coop::net::Refusal* refused = nullptr);
 
 // Which tier of JoinLobby's version gate refuses a host announcing this identity pair, the first that differs from ours:
-// the game target, the game build the host runs, then the build number (older or newer than ours). Compatible when none
-// does. The one place the equality rule is written: the join gate, the browser's red mark, its details line and its
-// "Hide incompatible" box all read it. Same arguments and same skipped axes (empty or zero) as JoinLobby.
-enum class VersionTier { Compatible, GameTarget, GameBuild, HostOlder, HostNewer };
+// the game target, the game build the host runs, then the build number: one of the other mod, Multivoid or its fork
+// MultivoidX (build_name.h), or older or newer than ours. Compatible when none does. The one place the equality rule is
+// written: the join gate, the browser's red mark, its details line and its "Hide incompatible" box all read it. Same
+// arguments and same skipped axes (empty or zero) as JoinLobby.
+enum class VersionTier { Compatible, GameTarget, GameBuild, OtherMod, HostOlder, HostNewer };
 VersionTier VersionMismatchTier(const std::string& hostGame, int hostProto, const std::string& hostGameBuild);
 
 // Join by the game code a host gave, through the selected master (the same master for the code and for everything after it).

@@ -39,7 +39,7 @@ namespace {
 
 // DerivedName's decision, from its two inputs.
 std::string DerivedNameFor(const std::string& nick, bool showName) {
-    if (nick.empty() || !showName) return l10n::T("Multivoid game");
+    if (nick.empty() || !showName) return l10n::T("MultivoidX game");
     char text[256];
     l10n::Fmt(text, sizeof(text), l10n::T("%s's game"), nick.c_str());
     return text;
@@ -84,7 +84,7 @@ std::string DerivedName() {
 
 bool RunDerivedNameSelftest() {
     // The named form is the player's language's: it holds the nickname and is not the generic name.
-    const std::string generic = l10n::T("Multivoid game");
+    const std::string generic = l10n::T("MultivoidX game");
     const std::string named = DerivedNameFor("Ann", true);
     const bool pass = named.find("Ann") != std::string::npos && named != generic && DerivedNameFor("Ann", false) == generic &&
                       DerivedNameFor("", true) == generic;
