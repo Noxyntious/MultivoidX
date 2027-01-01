@@ -8,6 +8,7 @@
 #include "coop/element/registry.h"
 #include "coop/net/protocol.h"
 #include "coop/player/hit_intent.h"
+#include "coop/player/hit_judge.h"   // TargetNear, BodyNear
 #include "coop/props/active_drive.h"
 #include "coop/props/child_prop_break.h"
 #include "coop/props/copy_lock.h"
@@ -103,6 +104,12 @@ void* HostTarget(uint32_t eid) {
     return LiveProp(eid);
 }
 
+bool OnProp(int slot, const FVector& /*eye*/, const FVector& hitLoc, void* target, const char*& why) {
+    // The origin first: a prop with no colliding body (in a hand, in a container) has no box to measure.
+    return coop::hit_judge::TargetNear(slot, target, hitLoc, kPropTargetRadiusCm, why) ||
+           coop::hit_judge::BodyNear(target, hitLoc, kPropTargetRadiusCm, why);
+}
+
 bool HostApply(uint32_t eid, uint8_t slot, const coop::net::HitIntentPayload& judged, const char*& why) {
     why = kWhyNoElection;
     void* prop = HostTarget(eid);
@@ -117,8 +124,9 @@ bool HostApply(uint32_t eid, uint8_t slot, const coop::net::HitIntentPayload& ju
     // point's reach from the eye; this passes its distance from the prop, a prop's size and not a body's.
     FVector at{};
     if (!ue_wrap::engine::TryGetActorLocation(prop, at)) return false;
-    const float dx = judged.hitLoc[0] - at.X, dy = judged.hitLoc[1] - at.Y, dz = judged.hitLoc[2] - at.Z;
-    if (!(dx * dx + dy * dy + dz * dz <= kPropTargetRadiusCm * kPropTargetRadiusCm)) {   // false for a NaN too
+    const FVector hitLoc{judged.hitLoc[0], judged.hitLoc[1], judged.hitLoc[2]};
+    const char* off = nullptr;
+    if (!OnProp(slot, hitLoc, hitLoc, prop, off)) {
         why = "the struck point is off the prop";
         return false;
     }

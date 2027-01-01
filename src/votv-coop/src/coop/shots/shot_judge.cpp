@@ -315,11 +315,9 @@ const char* CheckEntry(uint8_t slot, const Row& row, const ring::Entry& sh, cons
     const char*   why = nullptr;
     const bool onTarget =
         isCreature && coop::hit_target_creature::JudgedByBody(target)
-            ? coop::hit_judge::NearBody(slot, look.eye, hitLoc, target, why)
-            : coop::hit_judge::TargetNear(slot, target, hitLoc,
-                                          isCreature ? coop::hit_judge::kTargetRadiusCm
-                                                     : coop::hit_target_prop::kPropTargetRadiusCm,
-                                          why);
+        ? coop::hit_judge::NearBody(slot, look.eye, hitLoc, target, why)
+        : isCreature ? coop::hit_judge::TargetNear(slot, target, hitLoc, coop::hit_judge::kTargetRadiusCm, why)
+                     : coop::hit_target_prop::OnProp(slot, look.eye, hitLoc, target, why);
     if (!onTarget) return why;
 
     const float to[3] = {e.hitLoc[0] - sh.origin[0], e.hitLoc[1] - sh.origin[1], e.hitLoc[2] - sh.origin[2]};
@@ -347,7 +345,7 @@ const char* CheckEntry(uint8_t slot, const Row& row, const ring::Entry& sh, cons
 }
 
 // Whether the entry strikes a prop: its target resolves to a prop (a creature is not one) and its struck point lies
-// within a prop's radius of it. The one test every convergence of a prop passes, so a claim naming an element it did not
+// on it (OnProp). The one test every convergence of a prop passes, so a claim naming an element it did not
 // strike cannot make the host drive that element.
 bool PropStruck(uint8_t slot, const coop::net::ShotHitEntry& e) {
     if (coop::hit_target_creature::HostTarget(e.targetEid)) return false;
@@ -355,7 +353,7 @@ bool PropStruck(uint8_t slot, const coop::net::ShotHitEntry& e) {
     if (!prop) return false;
     const FVector hitLoc{e.hitLoc[0], e.hitLoc[1], e.hitLoc[2]};
     const char*   why = nullptr;
-    return coop::hit_judge::TargetNear(slot, prop, hitLoc, coop::hit_target_prop::kPropTargetRadiusCm, why);
+    return coop::hit_target_prop::OnProp(slot, hitLoc, hitLoc, prop, why);
 }
 
 // A hit at a prop ran on the shooter's copy (it carries the swing it minted): the host's own pose converges it. Asked of

@@ -130,7 +130,7 @@ bool NearOrigin(int slot, const FVector& /*eye*/, const FVector& hitLoc, void* t
     return TargetNear(slot, target, hitLoc, kTargetRadiusCm, why);
 }
 
-bool NearBody(int /*slot*/, const FVector& /*eye*/, const FVector& hitLoc, void* target, const char*& why) {
+bool BodyNear(void* target, const FVector& hitLoc, float radiusCm, const char*& why) {
     FVector centre{}, half{};
     if (!E::GetActorBounds(target, /*onlyColliding=*/true, centre, half) ||
         (half.X == 0.f && half.Y == 0.f && half.Z == 0.f)) {
@@ -144,12 +144,16 @@ bool NearBody(int /*slot*/, const FVector& /*eye*/, const FVector& hitLoc, void*
     if (dx < 0.f) dx = 0.f;
     if (dy < 0.f) dy = 0.f;
     if (dz < 0.f) dz = 0.f;
-    if (!(std::sqrt(dx * dx + dy * dy + dz * dz) <= kTargetRadiusCm)) {
+    if (!(std::sqrt(dx * dx + dy * dy + dz * dz) <= radiusCm)) {
         why = "not on target";
         return false;
     }
     why = nullptr;
     return true;
+}
+
+bool NearBody(int /*slot*/, const FVector& /*eye*/, const FVector& hitLoc, void* target, const char*& why) {
+    return BodyNear(target, hitLoc, kTargetRadiusCm, why);
 }
 
 bool OnPiece(int slot, const FVector& eye, const FVector& hitLoc, void* target, const char*& why) {

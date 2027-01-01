@@ -12,6 +12,8 @@
 
 #pragma once
 
+#include "ue_wrap/core/types.h"
+
 #include <cstdint>
 
 namespace coop::net {
@@ -28,8 +30,14 @@ struct Call;
 
 namespace coop::hit_target_prop {
 
-// The struck point lies on the prop; a creature's 300 (coop/player/hit_judge) is a body.
+// How far a struck point may lie from the prop (OnProp); a creature's 300 (coop/player/hit_judge) is a body.
 inline constexpr float kPropTargetRadiusCm = 100.f;
+
+// HOST: a prop's test of a struck point, a hit_judge::OnTargetFn for a swing and a shot alike: the point lies within
+// kPropTargetRadiusCm of the prop's origin, or of the box of its colliding components. The origin alone refuses an honest
+// swing at a wide prop: an office cubicle's walls stand 108 to 113 cm from its origin, and a 2 m panel's upper half is
+// over 1 m from the origin at its foot. False with `why` "target unreadable" or "not on target". A NaN fails.
+bool OnProp(int slot, const ue_wrap::FVector& eye, const ue_wrap::FVector& hitLoc, void* target, const char*& why);
 
 // Two of HostApply's refusals: the election did not run, or the static piece's damage did nothing. The jointed damage
 // drill takes these two as its FAIL and every other reason as a swing that never reached the change.
@@ -56,7 +64,7 @@ void* HostTarget(uint32_t eid);
 
 // HOST: the judged swing of the client in `slot` at the prop `eid`: elect that client the prop's syncer, echoing the
 // swing's sequence, with the host's own place for the prop as the start. False when the prop is gone, the struck point
-// lies more than 100 cm from the prop, or the election was refused (prop_syncer_host counts and says it); `why` names
+// is off the prop (OnProp), or the election was refused (prop_syncer_host counts and says it); `why` names
 // the refusal. The host applies no damage, but to a fixture piece still static (the secret wall): that one breaks by
 // its health, so the swing's damage runs on the host's copy and nobody is elected. A radiator, a security TV and a
 // loose piece take no damage by doDamage and are elected like any prop.
