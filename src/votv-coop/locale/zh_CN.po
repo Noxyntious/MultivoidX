@@ -2090,6 +2090,10 @@ msgstr "灰色"
 msgid "Guests can download the skin file you wear, to see you in it."
 msgstr "访客可以下载你正在使用的皮肤文件，从而看到你使用该皮肤的样子。"
 
+#: src/coop/radio_songs/radio_songs_host.cpp
+msgid "Guests can download the songs in your radio folder, to hear your radio."
+msgstr "访客可以下载你 radio 文件夹中的歌曲，从而听到你的收音机。"
+
 #: src/ui/skins_screen/skins_pane.cpp
 msgid "Guests download it again."
 msgstr "访客会重新下载它。"
@@ -3269,6 +3273,10 @@ msgstr "电台按键说话"
 msgid "Radio reaches everyone"
 msgstr "电台能让所有人听到"
 
+#: src/ui/content_offer_dialog.cpp
+msgid "Radio songs"
+msgstr "收音机歌曲"
+
 #: src/coop/dev/skins_convert_drill.cpp src/ui/skins_screen/convert_pane.cpp
 msgid "Ready"
 msgstr "可用"
@@ -4318,6 +4326,11 @@ msgid "The host added %d player skins. Download them: pause menu > Players > Cus
 msgstr "房主添加了 %d 个玩家皮肤。下载：暂停菜单 > 玩家 > 自定义内容"
 
 #: src/coop/content_policy/offer.cpp
+#, c-format
+msgid "The host added %d songs for the radio. Download them: pause menu > Players > Custom content"
+msgstr "房主添加了 %d 首收音机歌曲。下载：暂停菜单 > 玩家 > 自定义内容"
+
+#: src/coop/content_policy/offer.cpp
 msgid "The host added a 3D printer model. Download it: pause menu > Players > Custom content"
 msgstr "房主添加了一个 3D 打印机模型。下载：暂停菜单 > 玩家 > 自定义内容"
 
@@ -4328,6 +4341,10 @@ msgstr "房主添加了一张自定义图片。下载：暂停菜单 > 玩家 > 
 #: src/coop/content_policy/offer.cpp
 msgid "The host added a player skin. Download it: pause menu > Players > Custom content"
 msgstr "房主添加了一个玩家皮肤。下载：暂停菜单 > 玩家 > 自定义内容"
+
+#: src/coop/content_policy/offer.cpp
+msgid "The host added a song for the radio. Download it: pause menu > Players > Custom content"
+msgstr "房主添加了一首收音机歌曲。下载：暂停菜单 > 玩家 > 自定义内容"
 
 #: src/ui/end_reason_dialog.cpp
 #, c-format
@@ -4880,6 +4897,10 @@ msgstr "你选择的皮肤文件已丢失或损坏，当前使用备用皮肤。
 #: src/coop/dev/event_trigger.cpp
 msgid "The sky goes pitch black, then comes back with a black hole in it."
 msgstr "天空变得一片漆黑，恢复后天上多了一个黑洞。"
+
+#: src/ui/content_offer_dialog.cpp
+msgid "The songs in the host's radio folder. Without them a radio that plays one is silent for you."
+msgstr "房主 radio 文件夹中的歌曲。没有这些歌曲，播放它们的收音机在你这里没有声音。"
 
 #: src/ui/mod_settings/mod_settings_nameplates.cpp
 msgid "The style is Off, so there is no plate to size."

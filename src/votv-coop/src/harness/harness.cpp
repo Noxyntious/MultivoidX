@@ -56,6 +56,7 @@
 #include "coop/save/save_transfer.h"
 #include "coop/custom_picture/custom_picture.h"
 #include "coop/printer_model/printer_model.h"
+#include "coop/radio_songs/radio_songs.h"
 #include "coop/server_skins/server_skins.h"
 #include "coop/object_content/content.h"  // the object-content lane
 #include "coop/save/save_transfer_selftest.h"
@@ -628,6 +629,7 @@ void Start() {
     coop::custom_picture::Install();  // the host's custom pictures: their file kind and their content policy
     coop::printer_model::Install();  // the printer's models: their file kind, and what dead processes left of them
     coop::server_skins::Install();  // the skin file the host wears: its file kind and what the body code asks
+    coop::radio_songs::Install();  // the songs of the host's radio folder: their file kind and who lends them to a radio
     coop::join_window_baseline::Install(&session_runtime::Session());
     // The SaveGames directory the engine names is asked once, on the game thread, and every other thread (the bulk worker that
     // stages a received save, the session-start backup) reads the kept answer; the sweep is posted behind that ask.

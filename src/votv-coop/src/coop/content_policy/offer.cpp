@@ -213,6 +213,8 @@ constexpr AddedText kAddedText[] = {
      L10N_MARK("The host added %d 3D printer models. Download them: pause menu > Players > Custom content")},
     {L10N_MARK("The host added a player skin. Download it: pause menu > Players > Custom content"),
      L10N_MARK("The host added %d player skins. Download them: pause menu > Players > Custom content")},
+    {L10N_MARK("The host added a song for the radio. Download it: pause menu > Players > Custom content"),
+     L10N_MARK("The host added %d songs for the radio. Download them: pause menu > Players > Custom content")},
 };
 static_assert(sizeof(kAddedText) / sizeof(kAddedText[0]) == kKindCount, "every content kind needs its line");
 

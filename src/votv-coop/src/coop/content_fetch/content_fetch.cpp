@@ -304,9 +304,9 @@ void TellEnds() {
     while (g_table.TakeStopped(stopped))
         UE_LOGW("content_fetch: %u files of kind %u were refused -- the kind asks for nothing more on this connection",
                 static_cast<unsigned>(FetchTable::kRefusedPerKind), static_cast<unsigned>(stopped));
-    if (g_table.TakeBoundReached())
+    while (const uint64_t bound = g_table.TakeBoundReached())
         UE_LOGW("content_fetch: custom content from this host reached %llu MB -- the rest is not downloaded",
-                static_cast<unsigned long long>(FetchTable::kChargeBound >> 20));
+                static_cast<unsigned long long>(bound >> 20));
 }
 
 void OnWorldChange() noexcept {
@@ -326,7 +326,7 @@ void Register(const KindRow& row) {
                 static_cast<unsigned>(row.number));
         return;
     }
-    g_table.SetKind(row.number, row.largest);
+    g_table.SetKind(row.number, row.largest, row.ownBound);
 }
 
 void Init() {

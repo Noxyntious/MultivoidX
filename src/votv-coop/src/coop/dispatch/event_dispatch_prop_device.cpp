@@ -4,8 +4,7 @@
 // (WoodchipperState, WoodchipperIntent), a state family's prop (PropActState: the chest, the bee box, the switches, the butter churn), the host's
 // picture table (PictureId), a file of custom content asked for and denied (FileWant, FileDeny), the end of the host's list
 // of that content (ContentListEnd), a printer model's file (PrinterModelRow), the skin file the host wears (SkinRow), a
-// placed radio or TV (MediaDeviceState, one
-// kind both ways), a player's metal detector check (DetectorPulse, one kind both ways: a client's to the host, the host's
+// song of its radio folder (RadioSongRow), a placed radio or TV (MediaDeviceState, one kind both ways), a player's metal detector check (DetectorPulse, one kind both ways: a client's to the host, the host's
 // to the others), a level building's own prop (ChildPropBreak, ChildPropHitAsk), a guest's wall or nail (BuildPlaceAsk,
 // BuildPlaceRefused) and a wire (WireAsk, WireBorn, WireCut). Each case
 // validates at the trust boundary and hands off to its module. The switch below is the family's membership declaration; nothing re-lists it.
@@ -235,6 +234,7 @@ bool HandlePropDeviceEvent(net::Session& session,
     case net::ReliableKind::PictureId:
     case net::ReliableKind::PrinterModelRow:
     case net::ReliableKind::SkinRow:
+    case net::ReliableKind::RadioSongRow:
         // HOST->CLIENTS, a custom content kind's row (coop/content_policy/content_lanes): the kind's module judges the way,
         // the sender, the length and the content, and drops and tallies what fails.
         ::coop::content_policy::content_lanes::Row(msg.kind, msg.senderPeerSlot, session.role() == net::Role::Client,

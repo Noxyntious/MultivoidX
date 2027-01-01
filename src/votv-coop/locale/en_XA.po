@@ -1631,6 +1631,9 @@ msgstr "[[Grey]]"
 msgid "Guests can download the skin file you wear, to see you in it."
 msgstr "[[Guests can download the skin file you wear, to see you in it.]]"
 
+msgid "Guests can download the songs in your radio folder, to hear your radio."
+msgstr "[[Guests can download the songs in your radio folder, to hear your radio.]]"
+
 msgid "Guests download it again."
 msgstr "[[Guests download it again.]]"
 
@@ -2526,6 +2529,9 @@ msgstr "[[Radio push to talk]]"
 msgid "Radio reaches everyone"
 msgstr "[[Radio reaches everyone]]"
 
+msgid "Radio songs"
+msgstr "[[Radio songs]]"
+
 msgid "Ready"
 msgstr "[[Ready]]"
 
@@ -3318,6 +3324,10 @@ msgstr "[[The host added %d custom pictures. Download them: pause menu > Players
 msgid "The host added %d player skins. Download them: pause menu > Players > Custom content"
 msgstr "[[The host added %d player skins. Download them: pause menu > Players > Custom content]]"
 
+#, c-format
+msgid "The host added %d songs for the radio. Download them: pause menu > Players > Custom content"
+msgstr "[[The host added %d songs for the radio. Download them: pause menu > Players > Custom content]]"
+
 msgid "The host added a 3D printer model. Download it: pause menu > Players > Custom content"
 msgstr "[[The host added a 3D printer model. Download it: pause menu > Players > Custom content]]"
 
@@ -3326,6 +3336,9 @@ msgstr "[[The host added a custom picture. Download it: pause menu > Players > C
 
 msgid "The host added a player skin. Download it: pause menu > Players > Custom content"
 msgstr "[[The host added a player skin. Download it: pause menu > Players > Custom content]]"
+
+msgid "The host added a song for the radio. Download it: pause menu > Players > Custom content"
+msgstr "[[The host added a song for the radio. Download it: pause menu > Players > Custom content]]"
 
 #, c-format
 msgid "The host allows %d players."
@@ -3746,6 +3759,9 @@ msgstr "[[The skin file you chose is gone or damaged: you wear your backup skin.
 
 msgid "The sky goes pitch black, then comes back with a black hole in it."
 msgstr "[[The sky goes pitch black, then comes back with a black hole in it.]]"
+
+msgid "The songs in the host's radio folder. Without them a radio that plays one is silent for you."
+msgstr "[[The songs in the host's radio folder. Without them a radio that plays one is silent for you.]]"
 
 msgid "The style is Off, so there is no plate to size."
 msgstr "[[The style is Off, so there is no plate to size.]]"

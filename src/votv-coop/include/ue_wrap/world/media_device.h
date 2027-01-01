@@ -1,9 +1,9 @@
 // ue_wrap/world/media_device.h -- a placed internet radio (prop_radio_internet_C) or TV (prop_tv2_C and its family) and its
 // media player.
 //
-// A track crosses as a hash of its catalog link and is opened only from this peer's own catalog, so no peer can make
-// another open an address or a path of its choosing. The ATV's radio (prop_radio_atv_C, a child actor of the ATV) is
-// one of them.
+// A track crosses as a hash of its catalog link and is opened only from this peer's own catalog or as a file the mod
+// itself wrote and named (Lender), so no peer can make another open an address or a path of its choosing. The ATV's
+// radio (prop_radio_atv_C, a child actor of the ATV) is one of them.
 // Engine-wrapper layer: no network. Game thread.
 
 #pragma once
@@ -31,6 +31,19 @@ struct State {
     bool     isSecurity = false;
     void*    camera = nullptr;
 };
+
+// A radio's track that is not in this peer's own catalog, or not as the host has it: a file the mod holds for it.
+struct Lent {
+    std::wstring name;   // as the radio's interface shows it
+    std::wstring link;   // the file's full path
+    bool         same = false;  // this peer's own file of that track: its catalog's row serves, and this one when it has none
+};
+// Who holds such files (coop/radio_songs). Each member game thread; `trackOf` answers 0 for a link that is none of its own.
+struct Lender {
+    bool (*find)(uint64_t track, Lent& out) = nullptr;
+    uint64_t (*trackOf)(const std::wstring& link) = nullptr;
+};
+void SetLender(const Lender& lender);   // boot
 
 Kind KindOf(void* actor);
 inline bool IsDevice(void* actor) { return KindOf(actor) != Kind::None; }

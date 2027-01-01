@@ -35,17 +35,38 @@ host moves its screen for a player's change only when the camera in it is not th
 volume neither puts out a camera that has no key nor brings back an earlier one; a player whose pick the host cannot show
 is sent the host's state. A camera picked while the TV is opening a track is asked of the host too.
 
+### The host's songs on a guest's radio
+
+`[?]` The host names the `.mp3` files that lie in the `radio` folder of its game's assets (`coop/radio_songs`), each by its
+SHA-256, its track and its name, and names them again when the folder changes, which it looks at every ten seconds. A
+guest whose own folder holds the same file plays that one. Any other song is downloaded as custom content is, under the
+guest's own choice for it, as the kind "Radio songs": the song a radio is to play first, the others one at a time while
+nothing else is moving, up to 128 MB of them. A song is checked to be an MP3, written under its hash in the mod's own
+folder and opened from there; the player's own `radio` folder is never written, and the radio's list shows only the
+player's own songs. Where the guest has another song of the same name, the host's is played. While a song is on its way
+the copy is silent and says nothing, and then joins at the host's time.
+
+`[?]` Under Wine and Proton the system's MP3 decoder crashed the game whenever a song was started anywhere but at its
+beginning, which is what a guest's radio does, and then played from the wrong place. `ue_wrap/core/wine_mp3_decoder`
+repairs both in the running game: a missing output buffer is given one, and the sound is stamped with the time it was
+asked for. On Windows it does nothing.
+
 ## Wire messages
 
 | Kind | Direction | Carries |
 |---|---|---|
 | `MediaDeviceState` | the host to all; a client to the host | a placed radio's or TV's track hash, time, play state and mode, a TV's channel, picture and the key of the camera on its screen (empty for none); what a client's interface changed; `refused`, set by the host alone on its answer to a refused edit |
+| `RadioSongRow` | the host to all, and to a joiner | a song of the host's radio folder: its SHA-256, its track hash, its length and its name, or that it is gone |
 
 ## Known limits
 
 | Limit | Evidence |
 |---|---|
-| A radio or TV plays only on a peer whose own catalog holds the track and whose Custom Content rule is on, and is silent elsewhere | `[V]` `coop/world/media_device_sync`: a track is a hash, so no peer can make another open an address |
+| A TV plays only on a peer whose own catalog holds the track and whose Custom Content rule is on, and is silent elsewhere; a radio too, but for the host's songs | `[V]` `coop/world/media_device_sync`: a track is a hash, so no peer can make another open an address |
+| A song over 16 MB, one past the first 256 by name, one in a folder below `radio` and a web address of `online.txt` are not given to guests | `[?]` `coop/radio_songs`, `kSongMaxBytes`, `kSongsMax` |
+| A guest downloads at most 1 GB of songs in one connection | `[?]` `coop/radio_songs`, `kDownloadBound` |
+| Only the host's songs are given out: a guest cannot put a song of its own on for the others | `[?]` `coop/radio_songs` |
+| Under Wine a 22 kHz mono MP3 stops after its first moment, with the repair or without | `[?]` Wine's own player |
 | The game binds a TV to a camera by its name, so a peer with two cameras of one name may show the other one; the mod's log says it | `[?]` `coop/world/media_device_sync`, `MoveScreen` |
 | A camera draws into one picture: a TV set to the camera the laptop shows takes the picture from the laptop until the next pick there, as in the game, now also when another player sets the TV | `[?]` the game's own `bindCamera` and `setCam` |
 | A camera that never gets a key, picked on the host's TV, shows there alone: the other players' TV keeps the camera before it | `[?]` `coop/world/media_device_sync`, `PollHost` |
@@ -57,6 +78,8 @@ is sent the host's state. A camera picked while the TV is opening a track is ask
 | Concept | Files |
 |---|---|
 | a placed radio or TV | `coop/world/media_device_sync`, `ue_wrap/world/media_device` |
+| the host's songs for a guest's radio | `coop/radio_songs` |
+| Wine's MP3 decoder repaired | `ue_wrap/core/wine_mp3_decoder` |
 
 The red arm of the camera on a TV is the row `tv_camera_off`, the host's; the drill `laptop_camera_drill`
 ([laptop-cameras.md](laptop-cameras.md)) runs it `[?]`.

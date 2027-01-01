@@ -2120,6 +2120,10 @@ msgstr "Серый"
 msgid "Guests can download the skin file you wear, to see you in it."
 msgstr "Гости могут скачать файл вашего скина, чтобы видеть вас в нём."
 
+#: src/coop/radio_songs/radio_songs_host.cpp
+msgid "Guests can download the songs in your radio folder, to hear your radio."
+msgstr "Гости могут скачать песни из вашей папки radio, чтобы слышать ваше радио."
+
 #: src/ui/skins_screen/skins_pane.cpp
 msgid "Guests download it again."
 msgstr "Гости скачают его заново."
@@ -3299,6 +3303,10 @@ msgstr "Рация (нажми и говори)"
 msgid "Radio reaches everyone"
 msgstr "Рация слышна всем"
 
+#: src/ui/content_offer_dialog.cpp
+msgid "Radio songs"
+msgstr "Песни для радио"
+
 #: src/coop/dev/skins_convert_drill.cpp src/ui/skins_screen/convert_pane.cpp
 msgid "Ready"
 msgstr "Готово"
@@ -4348,6 +4356,11 @@ msgid "The host added %d player skins. Download them: pause menu > Players > Cus
 msgstr "Хост добавил скины игроков: %d. Скачать: меню паузы > Игроки > Контент"
 
 #: src/coop/content_policy/offer.cpp
+#, c-format
+msgid "The host added %d songs for the radio. Download them: pause menu > Players > Custom content"
+msgstr "Хост добавил песни для радио: %d. Скачать: меню паузы > Игроки > Контент"
+
+#: src/coop/content_policy/offer.cpp
 msgid "The host added a 3D printer model. Download it: pause menu > Players > Custom content"
 msgstr "Хост добавил модель для 3D-принтера. Скачать: меню паузы > Игроки > Контент"
 
@@ -4358,6 +4371,10 @@ msgstr "Хост добавил свою картинку. Скачать: ме�
 #: src/coop/content_policy/offer.cpp
 msgid "The host added a player skin. Download it: pause menu > Players > Custom content"
 msgstr "Хост добавил скин игрока. Скачать: меню паузы > Игроки > Контент"
+
+#: src/coop/content_policy/offer.cpp
+msgid "The host added a song for the radio. Download it: pause menu > Players > Custom content"
+msgstr "Хост добавил песню для радио. Скачать: меню паузы > Игроки > Контент"
 
 #: src/ui/end_reason_dialog.cpp
 #, c-format
@@ -4914,6 +4931,10 @@ msgstr "Файл вашего скина пропал или повреждён.
 #: src/coop/dev/event_trigger.cpp
 msgid "The sky goes pitch black, then comes back with a black hole in it."
 msgstr "Небо становится непроглядно чёрным, а потом возвращается уже с чёрной дырой."
+
+#: src/ui/content_offer_dialog.cpp
+msgid "The songs in the host's radio folder. Without them a radio that plays one is silent for you."
+msgstr "Песни из папки radio хоста. Без них радио, которое их играет, у вас молчит."
 
 #: src/ui/mod_settings/mod_settings_nameplates.cpp
 msgid "The style is Off, so there is no plate to size."

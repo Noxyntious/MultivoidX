@@ -33,7 +33,7 @@ bool FetchTable::Admit(uint64_t stream, uint8_t kind, const Id& id, uint32_t tot
                 }
                 e.switchedOff = false;
                 e.stream = stream;
-                charged_ += RestOf(e.asked);
+                charged_[AccountOf_(kind)] += RestOf(e.asked);
                 records_[stream] = Rec{key, generation_, nullptr, false};
                 return true;
             }

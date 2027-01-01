@@ -301,6 +301,19 @@ void TestBounds(Checker& check) {
         c.t.WorldChange();
         check(!c.Ask(Mk(50), B::kFileMaxBytes), "a world change does not reset the charge");
     }
+    {
+        Client c(B::kFileMaxBytes);
+        c.t.SetKind(kB, B::kFileMaxBytes, 2ull * B::kFileMaxBytes);   // a kind with a bound of its own, of two such files
+        for (uint16_t n = 1; n <= 2; ++n) {
+            if (!c.Ask(Mk(n), B::kFileMaxBytes, kB) || !c.Whole(Mk(n), B::kFileMaxBytes, kB)) break;
+            c.Land();
+        }
+        check(c.t.Charged() == 0 && c.t.ChargedOf(kA) == 0 && c.t.ChargedOf(kB) == 2ull * B::kFileMaxBytes,
+              "a kind with its own bound charges nothing to the others'");
+        check(!c.Ask(Mk(3), B::kFileMaxBytes, kB) && c.t.TakeBoundReached() == 2ull * B::kFileMaxBytes && !c.t.TakeBoundReached(),
+              "past its own bound nothing more of it is asked, said once");
+        check(c.Ask(Mk(4), B::kFileMaxBytes) && c.t.ChargedOf(kA) == FetchTable::kChargeLeast, "the other kinds still ask");
+    }
 }
 
 }  // namespace

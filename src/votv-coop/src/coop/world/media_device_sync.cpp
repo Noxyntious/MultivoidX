@@ -16,6 +16,7 @@
 #include "coop/player/roster_ledger.h"  // PerSlotState
 #include "coop/props/prop_key_index.h"
 #include "coop/props/remote_prop.h"  // KeyToWString
+#include "coop/radio_songs/radio_songs.h"  // the host's songs a guest downloads
 
 #include "ue_wrap/actors/prop.h"
 #include "ue_wrap/core/log.h"
@@ -441,9 +442,10 @@ bool NearLocalPlayer(void* actor) {
 
 // CLIENT: a copy silent because this peer cannot open the track the host plays says why to a player who is there to miss
 // it, with the device's window open or within kHearCm of its own place: once while the copy stays silent, whatever the host
-// plays next, and again when the reason changes.
+// plays next, and again when the reason changes. Nothing is said while the host's song is on its way.
 void TellSilent(void* actor, bool windowOpen, Want& want) {
     const bool contentOff = !MD::CustomContentOn(actor);
+    if (!contentOff && MD::KindOf(actor) == MD::Kind::Radio && coop::radio_songs::OnItsWay(want.state.track)) return;
     if (contentOff != want.silentContentOff) {
         want.silentContentOff = contentOff;
         want.silentSaid = false;
@@ -558,6 +560,7 @@ void PollClient(coop::net::Session& s, const std::vector<void*>& radios, Clock::
             if (MD::ReadScreen(actor, screen)) want.seenCamera = CameraKeyOf(screen);
         }
         const MD::State target = CarriedTo(want, now);
+        if (MD::KindOf(actor) == MD::Kind::Radio) coop::radio_songs::Ask(target.track);  // a song of the host's this peer lacks
         if (now < want.openAfter) continue;
         bool opened = false;
         const MD::Apply result = MD::ApplyState(actor, target, &opened);

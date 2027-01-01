@@ -74,6 +74,7 @@ MOD_DIR_FILES = {
     "ui/skin_thumbs.cpp": "made again: skin_thumbs",
     "coop/thanks/thanks_list.cpp": "made again: the thanks cache",
     "coop/printer_model/model_work.cpp": "made again: printer_models",
+    "coop/radio_songs/radio_songs_guest.cpp": "made again: radio_songs",
     "harness/harness.cpp": "an install fact: the boot line that names the folder",
     "coop/mod_environment/mod_environment.cpp": "an install fact: the mods folder is the package's parent",
     "coop/dev/mods_drill.cpp": "an install fact: names a drill's temp folder by the package's path",

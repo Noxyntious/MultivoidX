@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <unordered_map>
+#include <vector>
 
 namespace ue_wrap::media_device {
 namespace {
@@ -63,7 +64,9 @@ Field g_interface{L"interface"};
 Field g_camera{L"bindedCamera"};
 
 void* g_layoutClass[2] = {nullptr, nullptr};
-int32_t g_stride = 0, g_link = -1;
+int32_t g_stride = 0, g_link = -1, g_name = -1;
+
+Lender g_lender;
 
 void* Object(void* owner, Field& field) {
     const int32_t off = owner ? field.Of(owner) : -1;
@@ -99,6 +102,7 @@ bool Layout(void* actor) {
     void* const open = R::FindDispatchFunctionCached(cls, L"openLink");
     g_stride = type && open ? R::FindParamSize(open, L"data") : 0;
     g_link = type ? R::FindPropertyOffsetByPrefix(type, L"link_") : -1;
+    g_name = type ? R::FindPropertyOffsetByPrefix(type, L"name_") : -1;
     if (g_stride <= 0 || g_link < 0) {
         g_stride = 0;
         UE_LOGW("media_device: the struct_tv layout did not resolve -- radios and TVs stay on each peer");
@@ -108,7 +112,28 @@ bool Layout(void* actor) {
 
 uint64_t RowTrack(const uint8_t* row) {
     const std::wstring link = field_io::ReadFStringAt(row, g_link);
-    return link.empty() ? 0 : TrackId(link);
+    if (link.empty()) return 0;
+    const uint64_t lent = g_lender.trackOf ? g_lender.trackOf(link) : 0;
+    return lent ? lent : TrackId(link);
+}
+
+// The file held for a radio's `track`, when the mod holds one.
+bool LentFor(void* actor, uint64_t track, Lent& out) {
+    return track && g_lender.find && KindOf(actor) == Kind::Radio && g_lender.find(track, out);
+}
+
+// A struct_tv row of `lent`, a file and no address, for openLink to copy: its texts are `lent`'s own, which outlives it.
+std::vector<uint8_t> RowOf(const Lent& lent) {
+    std::vector<uint8_t> row(static_cast<size_t>(g_stride), 0);
+    const auto put = [&row](int32_t off, const std::wstring& text) {
+        if (off < 0 || static_cast<size_t>(off) + sizeof(R::FString) > row.size()) return;
+        const int32_t n = static_cast<int32_t>(text.size()) + 1;
+        const R::FString view{const_cast<wchar_t*>(text.c_str()), n, n};
+        std::memcpy(row.data() + off, &view, sizeof(view));
+    };
+    put(g_name, lent.name);
+    put(g_link, lent.link);
+    return row;
 }
 
 // Every catalog row the device can open: the gamemode's two radio lists, or its one TV list.
@@ -231,6 +256,8 @@ void ApplyPicture(void* actor, const State& state) {
 }
 
 }  // namespace
+
+void SetLender(const Lender& lender) { g_lender = lender; }
 
 // The rule openLink tests, read without the hint its own test shows.
 bool CustomContentOn(void* actor) { return ue_wrap::votv_lib::CustomContent(actor, false); }
@@ -364,9 +391,18 @@ Apply ApplyState(void* actor, const State& state, bool* opened) {
     bool preparing = false, playing = false;
     if (!Query(player, L"IsPreparing", preparing) || preparing) return Apply::Waiting;
     base[pause] = state.playing ? 0 : 1;  // its opened callback reads this
-    if (RowTrack(base + data) != state.track || !HasOpenMedia(player)) {
+    // A file held for the track is played instead of this peer's own of that name, which is another song.
+    Lent lent;
+    const bool lends = LentFor(actor, state.track, lent), instead = lends && !lent.same;
+    const bool its = instead ? field_io::ReadFStringAt(base + data, g_link) == lent.link : RowTrack(base + data) == state.track;
+    if (!its || !HasOpenMedia(player)) {
         if (kind == Kind::Tv && !Powered(actor)) return Apply::Waiting;  // its openLink does nothing until its cord is in
-        const uint8_t* const found = FindRow(actor, state.track);
+        const uint8_t* found = instead ? nullptr : FindRow(actor, state.track);
+        std::vector<uint8_t> made;
+        if (!found && lends && CustomContentOn(actor)) {
+            made = RowOf(lent);
+            found = made.data();
+        }
         if (!found) {
             if (HasOpenMedia(player)) component_calls::CallParamlessNamed(player, L"Close");
             return Apply::NoSuchTrack;
@@ -406,7 +442,10 @@ bool IsOpen(void* actor) {
 }
 
 bool HasTrack(void* actor, uint64_t track) {
-    return KindOf(actor) != Kind::None && (track == 0 || (Layout(actor) && FindRow(actor, track) != nullptr));
+    if (KindOf(actor) == Kind::None) return false;
+    if (track == 0) return true;
+    Lent lent;
+    return Layout(actor) && (FindRow(actor, track) != nullptr || (LentFor(actor, track, lent) && CustomContentOn(actor)));
 }
 
 uint64_t CatalogTrack(void* actor, int index) {

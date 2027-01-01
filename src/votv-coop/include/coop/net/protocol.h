@@ -1896,6 +1896,10 @@ enum class ReliableKind : uint16_t {
     // coop/server_skins). To all when the file is picked, to a joiner at its world-ready. The file is asked for by
     // FileWant. Never relayed; not pre-world.
     SkinRow = 460,
+    // HOST->CLIENTS: a song of the host's radio folder, or its row taken back (RadioSongRowPayload, coop/radio_songs). To
+    // all when the folder is read and a file came or went, to a joiner at its world-ready. The file is asked for by
+    // FileWant. Never relayed; not pre-world. MultivoidX's own: its numbers start at 1000, clear of Multivoid's.
+    RadioSongRow = 1000,
     // A prop that ends by its own act (coop/props/self_end). CLIENT->HOST: its copy's contact, the blast the host is to
     // run, or its answer to the host's question. HOST->CLIENT: the question, whether this player sees an impostor. A
     // client takes the question alone, the host the rest. Never relayed; not pre-world; the Default lane, so its
@@ -3376,6 +3380,22 @@ struct SkinRowPayload {
     char     title[kSkinTitleBytes];  // 48
 };
 static_assert(sizeof(SkinRowPayload) == 86, "SkinRowPayload must be 86 bytes");
+// RadioSongRow. A song of the host's radio folder: the file's SHA-256, its track as a MediaDeviceState names it
+// (ue_wrap/world/media_device, TrackId), its length and its name. A guest takes it from the host alone, of exactly this
+// size, with no flag but kRadioSongGone, a track, a name of 1 to 80 bytes of UTF-8 with zeros behind it and a length of 1
+// byte to the song's bound; with kRadioSongGone the row of that track is taken back, and the length and the name are zero
+// (coop/radio_songs/song_row). The name is shown and never names a file.
+inline constexpr uint8_t kRadioSongGone = 1u << 0;
+inline constexpr size_t  kRadioSongNameBytes = 80;
+struct RadioSongRowPayload {
+    uint8_t  id[32];                     // 32
+    uint64_t track;                      // 8
+    uint32_t bytes;                      // 4
+    uint8_t  flags;                      // 1
+    uint8_t  nameLen;                    // 1
+    char     name[kRadioSongNameBytes];  // 80
+};
+static_assert(sizeof(RadioSongRowPayload) == 126, "RadioSongRowPayload must be 126 bytes");
 // PrintedState. op kPrintedBorn: a printed object as the host holds it, where it rests; op kPrintedGone: destroyed on
 // the host (eid alone). The hash is the host's model folder's, so a client tells its own copy from it.
 inline constexpr uint8_t kPrintedBorn = 0;

@@ -9,7 +9,8 @@
 //
 // The charge: an ask costs kChargeLeast when it goes out and the rest of its announced size when its stream begins, and
 // nothing is given back, so a denied ask costs little and still cannot be repeated for ever. A read of a kept file is charged
-// nothing and counted nowhere: no number of the transfer line moves for it.
+// nothing and counted nowhere: no number of the transfer line moves for it. The kinds share one bound but for a kind that
+// registers its own (KindRow::ownBound): large files of one kind then never use up what the others may download.
 
 #include "fetch_table.h"
 
@@ -17,9 +18,11 @@
 
 namespace coop::content_fetch {
 
-void FetchTable::SetKind(uint8_t kind, uint32_t largest) {
+void FetchTable::SetKind(uint8_t kind, uint32_t largest, uint64_t ownBound) {
     std::lock_guard<std::mutex> lk(mu_);
-    if (kind < kMaxKinds) largest_[kind] = largest;
+    if (kind >= kMaxKinds) return;
+    largest_[kind] = largest;
+    ownBound_[kind] = ownBound;
 }
 
 void FetchTable::SetWantcheckOff(bool off) {
@@ -234,10 +237,11 @@ void FetchTable::Pump(uint64_t nowMs, Gates gates, const StoreGate& store, const
     if (waiting_ == 0 || gates.show == 0) return Sleep_(nowMs);
     Settle_();
     while (held_ < kSlotsMax) {
-        uint64_t reserved = 0;   // the rest of the asks whose streams have not begun
+        uint64_t reserved[kMaxKinds + 1] = {};   // by account, the rest of the asks whose streams have not begun
         bool bigHeld = false;    // a slot has a file past kBigBytes
         for (const auto& kv : entries_) {
-            if (kv.second.state == State::Asked && !kv.second.streaming) reserved += RestOf(kv.second.asked);
+            if (kv.second.state == State::Asked && !kv.second.streaming)
+                reserved[AccountOf_(kv.first.kind)] += RestOf(kv.second.asked);
             if (Holds_(kv.second.state) && kv.second.bytes > kBigBytes) bigHeld = true;
         }
         bool read = false;   // how the pick moves: the last yes is its own
@@ -255,11 +259,12 @@ void FetchTable::Pump(uint64_t nowMs, Gates gates, const StoreGate& store, const
             }
             // The waits and the charge are the download's: a kept file is read whatever they say.
             if (!downloads || nowMs < e.notBeforeMs || nowMs < sendRetryAtMs_) return false;
-            if (charged_ + reserved + CostOf(e.bytes) <= kChargeBound) {
+            const size_t account = AccountOf_(k.kind);
+            if (charged_[account] + reserved[account] + CostOf(e.bytes) <= BoundOf_(account)) {
                 read = false;
                 return true;
             }
-            boundHit_ = true;
+            boundHit_ |= static_cast<uint16_t>(1u << account);
             return false;
         });
         if (it == entries_.end()) break;
@@ -288,7 +293,7 @@ void FetchTable::Pump(uint64_t nowMs, Gates gates, const StoreGate& store, const
         lk.lock();
         if (sent) {
             ++wantsSent_;
-            charged_ += kChargeLeast;
+            charged_[AccountOf_(key.kind)] += kChargeLeast;
             continue;
         }
         const auto again = entries_.find(key);
@@ -476,11 +481,15 @@ bool FetchTable::TakeStopped(uint8_t& kind) {
     return false;
 }
 
-bool FetchTable::TakeBoundReached() {
+uint64_t FetchTable::TakeBoundReached() {
     std::lock_guard<std::mutex> lk(mu_);
-    if (!boundHit_ || boundSaid_) return false;
-    boundSaid_ = true;
-    return true;
+    for (size_t account = 0; account <= kMaxKinds; ++account) {
+        const uint16_t bit = static_cast<uint16_t>(1u << account);
+        if (!(boundHit_ & bit) || (boundSaid_ & bit)) continue;
+        boundSaid_ |= bit;
+        return BoundOf_(account);
+    }
+    return 0;
 }
 
 // ---- the edges ----
@@ -514,8 +523,8 @@ void FetchTable::Disconnect() {
     ownEnds_.Clear();
     std::fill(std::begin(refusedCount_), std::end(refusedCount_), uint16_t{0});
     stopped_ = newlyStopped_ = 0;
-    boundHit_ = boundSaid_ = false;
-    charged_ = 0;
+    boundHit_ = boundSaid_ = 0;
+    std::fill(std::begin(charged_), std::end(charged_), uint64_t{0});
 }
 
 // ---- the numbers ----
@@ -529,7 +538,11 @@ size_t FetchTable::Entries() const { std::lock_guard<std::mutex> lk(mu_); return
 size_t FetchTable::Outstanding() const { std::lock_guard<std::mutex> lk(mu_); return held_; }
 size_t FetchTable::Waiting() const { std::lock_guard<std::mutex> lk(mu_); return waiting_; }
 size_t FetchTable::Records() const { std::lock_guard<std::mutex> lk(mu_); return records_.size(); }
-uint64_t FetchTable::Charged() const { std::lock_guard<std::mutex> lk(mu_); return charged_; }
+uint64_t FetchTable::Charged() const { std::lock_guard<std::mutex> lk(mu_); return charged_[0]; }
+uint64_t FetchTable::ChargedOf(uint8_t kind) const {
+    std::lock_guard<std::mutex> lk(mu_);
+    return kind < kMaxKinds ? charged_[AccountOf_(kind)] : 0;
+}
 uint32_t FetchTable::WantsSent() const { std::lock_guard<std::mutex> lk(mu_); return wantsSent_; }
 uint32_t FetchTable::DenialsTaken() const { std::lock_guard<std::mutex> lk(mu_); return denialsTaken_; }
 uint32_t FetchTable::OwnEndDenials() const { std::lock_guard<std::mutex> lk(mu_); return ownEndDenials_; }

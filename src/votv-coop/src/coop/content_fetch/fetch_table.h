@@ -86,7 +86,7 @@ public:
     using AllowedFn = std::function<bool(const FileKey& file, uint32_t bytes)>;
     using LandFn = std::function<Landed(uint8_t kind, const Id& id, void* product)>;
 
-    void SetKind(uint8_t kind, uint32_t largest);
+    void SetKind(uint8_t kind, uint32_t largest, uint64_t ownBound = 0);
     // The content drill's red (never set in play): a stream no ask names is admitted.
     void SetWantcheckOff(bool off);
 
@@ -142,7 +142,7 @@ public:
     void Collect(std::vector<Event>& into);   // the ends and the unasked streams to tell, appended
     void Land(Gates gates, const LandFn& land);   // one product
     bool TakeStopped(uint8_t& kind);   // a kind whose refused list filled, once
-    bool TakeBoundReached();           // the charge's bound, once a connection
+    uint64_t TakeBoundReached();       // a charge's bound that was met, once a connection each; 0 for none
 
     void WorldChange();   // every entry but the refused ids, and the generation moves on
     void Disconnect();    // everything
@@ -153,7 +153,8 @@ public:
     size_t Outstanding() const;   // the slots taken
     size_t Waiting() const;
     size_t Records() const;
-    uint64_t Charged() const;
+    uint64_t Charged() const;              // to the account the kinds share
+    uint64_t ChargedOf(uint8_t kind) const;   // to the account the kind is on
     uint32_t WantsSent() const;
     uint32_t DenialsTaken() const;
     uint32_t OwnEndDenials() const;   // denials that met a stream this peer had ended
@@ -212,6 +213,9 @@ private:
     Entries_::iterator Smallest_(const std::function<bool(const FileKey&, const Entry&)>& fits);
     static bool Holds_(State s) { return s == State::Reading || s == State::Asked || s == State::Ready; }
     Counts* CountsFor_(uint8_t kind);
+    // The account a kind is charged to: the one they share (0), or its own.
+    size_t AccountOf_(uint8_t kind) const { return ownBound_[kind] != 0 ? size_t{kind} + 1 : 0; }
+    uint64_t BoundOf_(size_t account) const { return account == 0 ? kChargeBound : ownBound_[account - 1]; }
     bool Known_(uint8_t kind) const { return kind < kMaxKinds && largest_[kind] != 0; }
 
     mutable std::mutex mu_;
@@ -225,14 +229,15 @@ private:
     Unasked                                       unasked_[kMaxKinds + 1];   // the last: a kind nobody registered
     Counts                                        counts_[kMaxKinds];
     uint32_t largest_[kMaxKinds] = {};
+    uint64_t ownBound_[kMaxKinds] = {};
     uint16_t refusedCount_[kMaxKinds] = {};
     uint8_t  stopped_ = 0;
     uint8_t  newlyStopped_ = 0;
     bool     wantcheckOff_ = false;
     uint8_t  downloads_ = 0;   // the kinds that may download something, as of the last Pump
     bool     anyMisSized_ = false;
-    bool     boundHit_ = false;
-    bool     boundSaid_ = false;
+    uint16_t boundHit_ = 0;    // the accounts that met their bound, one bit each
+    uint16_t boundSaid_ = 0;
     uint32_t generation_ = 1;
     uint32_t countsRevision_ = 0;
     uint32_t wantsSent_ = 0;
@@ -243,7 +248,7 @@ private:
     size_t   held_ = 0;    // Reading, Asked and Ready
     size_t   ready_ = 0;
     uint64_t order_ = 0;
-    uint64_t charged_ = 0;
+    uint64_t charged_[kMaxKinds + 1] = {};   // by account
     uint64_t sendRetryAtMs_ = 0;
     uint64_t tickets_ = 0;   // of reads, never given twice: a late answer finds no entry
     // Pump's sleep: what it saw when it last looked, and when the earliest wait is over.

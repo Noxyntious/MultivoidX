@@ -2091,6 +2091,10 @@ msgstr ""
 msgid "Guests can download the skin file you wear, to see you in it."
 msgstr ""
 
+#: src/coop/radio_songs/radio_songs_host.cpp
+msgid "Guests can download the songs in your radio folder, to hear your radio."
+msgstr ""
+
 #: src/ui/skins_screen/skins_pane.cpp
 msgid "Guests download it again."
 msgstr ""
@@ -3258,6 +3262,10 @@ msgstr ""
 msgid "Radio reaches everyone"
 msgstr ""
 
+#: src/ui/content_offer_dialog.cpp
+msgid "Radio songs"
+msgstr ""
+
 #: src/coop/dev/skins_convert_drill.cpp src/ui/skins_screen/convert_pane.cpp
 msgid "Ready"
 msgstr ""
@@ -4306,6 +4314,11 @@ msgid "The host added %d player skins. Download them: pause menu > Players > Cus
 msgstr ""
 
 #: src/coop/content_policy/offer.cpp
+#, c-format
+msgid "The host added %d songs for the radio. Download them: pause menu > Players > Custom content"
+msgstr ""
+
+#: src/coop/content_policy/offer.cpp
 msgid "The host added a 3D printer model. Download it: pause menu > Players > Custom content"
 msgstr ""
 
@@ -4315,6 +4328,10 @@ msgstr ""
 
 #: src/coop/content_policy/offer.cpp
 msgid "The host added a player skin. Download it: pause menu > Players > Custom content"
+msgstr ""
+
+#: src/coop/content_policy/offer.cpp
+msgid "The host added a song for the radio. Download it: pause menu > Players > Custom content"
 msgstr ""
 
 #: src/ui/end_reason_dialog.cpp
@@ -4869,6 +4886,10 @@ msgstr ""
 
 #: src/coop/dev/event_trigger.cpp
 msgid "The sky goes pitch black, then comes back with a black hole in it."
+msgstr ""
+
+#: src/ui/content_offer_dialog.cpp
+msgid "The songs in the host's radio folder. Without them a radio that plays one is silent for you."
 msgstr ""
 
 #: src/ui/mod_settings/mod_settings_nameplates.cpp

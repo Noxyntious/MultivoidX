@@ -102,7 +102,9 @@ struct Client {
         });
     }
     bool Admit(const Id& id, uint32_t bytes = kSize, uint8_t kind = kA) { return t.Admit(++stream, kind, id, bytes); }
-    bool Whole(const Id& id, uint32_t bytes = kSize) { return Admit(id, bytes) && t.Arrived(stream, Product()); }
+    bool Whole(const Id& id, uint32_t bytes = kSize, uint8_t kind = kA) {
+        return Admit(id, bytes, kind) && t.Arrived(stream, Product());
+    }
     bool Ask(const Id& id, uint32_t bytes = kSize, uint8_t kind = kA) {
         const size_t before = wants.size();
         t.Need(kind, id, bytes);

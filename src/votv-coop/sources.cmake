@@ -11,7 +11,8 @@
 # props lanes (sources_props.cmake), the world lanes (sources_world.cmake), the items lanes (sources_items.cmake), the
 # object-content lane (sources_object_content.cmake), photographs (sources_photo.cmake), the commands with their
 # rights and moderation (sources_commands.cmake), the shot mechanism (sources_shots.cmake), the printer model
-# (sources_printer_model.cmake), the server's skins (sources_server_skins.cmake) and the voice chat
+# (sources_printer_model.cmake), the server's skins (sources_server_skins.cmake), the radio's songs
+# (sources_radio_songs.cmake) and the voice chat
 # (sources_voice.cmake), appended at the end. The net library's units are a list of their own too
 # (sources_net.cmake), included last and appended to nothing.
 # The src/ue_wrap/ lines are two lists in sources_ue_wrap.cmake, expanded in place.
@@ -710,6 +711,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_printer_model.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_PRINTER_MODEL_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_server_skins.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_SERVER_SKINS_SOURCES})
+include(${CMAKE_CURRENT_LIST_DIR}/sources_radio_songs.cmake)
+list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_RADIO_SONGS_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_voice.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_VOICE_SOURCES})
 

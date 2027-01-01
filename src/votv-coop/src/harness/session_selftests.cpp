@@ -69,6 +69,7 @@
 #include "coop/save/save_guard.h"
 #include "coop/server_profile/server_profile.h"
 #include "coop/session/boot_selftests.h"
+#include "coop/radio_songs/radio_songs.h"
 #include "coop/server_skins/server_skins.h"
 #include "coop/skin_convert/skin_convert.h"
 #include "coop/skin_file/skin_file.h"
@@ -271,6 +272,8 @@ void RunAll() {
     coop::skin_file::RunSelftest();
     // And the host's skin row: no honest host sends one out of its bounds.
     coop::server_skins::RunSelftest();
+    // And the radio songs' rows and the check of their bytes, for the same reason.
+    coop::radio_songs::RunSelftest();
     // And the model converter: a joint laid in the wrong place or a byte read past a stranger's file shows only on the
     // one model that meets it.
     coop::skin_convert::RunSelftest();
