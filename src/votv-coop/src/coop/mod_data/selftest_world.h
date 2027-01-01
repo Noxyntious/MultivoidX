@@ -17,6 +17,8 @@ namespace coop::data_place::selftest {
 void Seed(const std::wstring& folder, const std::string& set);
 // What a move must leave where it is: built skins, a file nobody knows, a temporary.
 void SeedOthers(const std::wstring& folder);
+// What a mod manager does to the files of a mod it switches off: each gets `.old` after its name, the marks too.
+void SwitchOff(const std::wstring& folder);
 // Whether `folder` holds every file of a seeded set, one set, byte for byte.
 bool Complete(const std::wstring& folder);
 

@@ -228,6 +228,24 @@ std::vector<OtherMod> Census(const Roots& roots, bool readEnabledTxt) {
     return out;
 }
 
+std::vector<Sibling> Siblings(const Roots& roots) {
+    std::vector<Sibling> out;
+    const fs::path mods(roots.mods);
+    const std::vector<std::wstring> on = SwitchedOn(mods);
+    std::error_code ec;
+    for (fs::directory_iterator it(mods, ec), end; !ec && it != end; it.increment(ec)) {
+        std::error_code entry;
+        if (!it->is_directory(entry)) continue;
+        const fs::path& dir = it->path();
+        const std::wstring folder = dir.filename().wstring();
+        if (!IsOurName(folder) || SameNoCase(folder, roots.ownFolder)) continue;
+        const bool listed = std::find(on.begin(), on.end(), dir.stem().wstring()) != on.end();
+        out.push_back({dir.wstring(), Shown(folder),
+                       fs::exists(dir / L"dlls" / L"main.dll", entry) && (listed || fs::exists(dir / L"enabled.txt", entry))});
+    }
+    return out;
+}
+
 void Run() {
     std::call_once(g_once, [] {
         Roots roots = InstallRoots();

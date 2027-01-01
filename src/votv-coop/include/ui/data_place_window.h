@@ -22,7 +22,7 @@ void Close(const char* why);
 // cannot; `status` what an order got.
 struct Parts {
     void* modBox = nullptr;
-    void* savesBox = nullptr;
+    void* homeBox = nullptr;
     void* otherBox = nullptr;
     void* field = nullptr;
     void* browse = nullptr;

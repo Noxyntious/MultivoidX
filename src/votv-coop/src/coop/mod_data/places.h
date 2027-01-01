@@ -6,7 +6,7 @@
 //   1  read the record
 //   2  find the folder in force by its mark, and hold the mark (place_mark.h)
 //   3  finish a change already committed: the old folder's files go into its moved-<date>
-//   4  make the ordered change
+//   4  make the ordered change; an install that chose no folder is ordered to the home folder first
 //   5  settle the download folder
 
 #pragma once
@@ -27,6 +27,7 @@ namespace coop::data_place {
 struct Env {
     coop::place_record::Place        at;      // the record, this install in it, this PC
     std::wstring                     modDir;  // the mod's folder as the process names it; "" = no data folder
+    std::wstring                     home;    // where the files of an install that chose no folder go; "" = nowhere
     coop::place_rules::Surroundings  around;  // what a folder a player names is measured against
     std::vector<uint8_t>             user;    // this account's SID bytes
     std::wstring                     mutex = coop::place_record::kMutexName;
@@ -81,9 +82,11 @@ private:
     bool Same(const std::wstring& a, const std::wstring& b) const;
     std::wstring Resolve(const std::wstring& value) const;  // a record's value to a folder
     std::wstring Word(const std::wstring& folder) const;    // a folder to a record's value
+    std::wstring Chosen(const std::wstring& folder) const;  // the value of a folder that is now in force
 
     void Stand();         // step 2
     void FinishLeaving(); // step 3
+    void TakeHome();      // step 4, the home folder's order
     void Change();        // step 4
     void Downloaded(const std::vector<std::wstring>& others);  // step 5
     void KeepStanding();

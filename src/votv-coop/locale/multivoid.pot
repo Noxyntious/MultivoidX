@@ -1201,10 +1201,6 @@ msgstr ""
 msgid "Below stats"
 msgstr ""
 
-#: src/ui/data_place_window.cpp
-msgid "Beside the game's saves"
-msgstr ""
-
 #: src/ui/host_tools/host_tools_event_pane.cpp
 msgid "Bind"
 msgstr ""
@@ -4035,6 +4031,10 @@ msgstr ""
 msgid "That's your own server -- you're already hosting it."
 msgstr ""
 
+#: src/ui/data_place_window.cpp
+msgid "The MultivoidX folder in AppData"
+msgstr ""
+
 #: src/coop/dev/event_trigger.cpp
 msgid "The Romeo and Sierra satellite dish servers break down."
 msgstr ""
@@ -5762,7 +5762,7 @@ msgid "You are digging too fast."
 msgstr ""
 
 #: src/coop/net/end_reason.cpp
-msgid "You are joining as the same player as the host, so you cannot join. Both games use the same mod folder, so the mod takes them for one player. To play as two players on one PC, give the second game a mod folder of its own (in a mod manager, another profile)."
+msgid "You are joining as the same player as the host, so you cannot join. Both games use the same player files, so the mod takes them for one player. To play as two players on one PC, choose another folder for the second game's files in Settings > Multiplayer: Mod files."
 msgstr ""
 
 #: src/coop/comms/mute_notice.cpp

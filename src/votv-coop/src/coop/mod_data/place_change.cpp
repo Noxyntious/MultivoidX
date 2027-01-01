@@ -3,10 +3,9 @@
 // The new folder's mark, the old one's and the record's row are written in that order around the row, which is
 // the commit: before it the old folder is in force, after it the new one, wherever a death falls.
 
+#include "place_copy.h"
 #include "places.h"
 
-#include "coop/atomic_file/atomic_file.h"
-#include "coop/atomic_file/private_acl.h"
 #include "coop/mod_data/place_move.h"
 #include "coop/mod_data/this_pc.h"
 #include "ue_wrap/core/log.h"
@@ -16,7 +15,6 @@
 #include <windows.h>
 
 #include <algorithm>
-#include <array>
 #include <utility>
 
 namespace coop::data_place {
@@ -31,75 +29,7 @@ using coop::place_rules::ForLog;
 
 constexpr uint64_t kRoomToSpare = 16ull * 1024 * 1024;
 
-// A file a change wrote into the new place, and the SHA-256 of what it wrote.
-struct Placed {
-    std::wstring            file;
-    std::array<uint8_t, 32> sha{};
-};
-
 bool IsName(const std::wstring& a, const std::wstring& b) { return ::_wcsicmp(a.c_str(), b.c_str()) == 0; }
-
-void Wipe(std::string& s) {
-    if (!s.empty()) ::SecureZeroMemory(&s[0], s.size());
-}
-
-// A folder or a delete that failed: its path and the system's answer. A write of a file says so itself.
-void Complain(const std::wstring& path, const char* what) {
-    const DWORD error = ::GetLastError();
-    UE_LOGW("data_place: %s %s (error %lu)", ForLog(path).c_str(), what, error);
-}
-
-bool Remove(const std::wstring& file) {
-    if (::DeleteFileW(file.c_str())) return true;
-    Complain(file, "was not removed");
-    return false;
-}
-
-// Takes back a file this run wrote: it goes when it still holds what was written. False while it stays.
-bool TakeBack(const Placed& p) {
-    if (::GetFileAttributesW(p.file.c_str()) == INVALID_FILE_ATTRIBUTES && ::GetLastError() == ERROR_FILE_NOT_FOUND)
-        return true;
-    std::string bytes;
-    unsigned long error = 0;
-    std::array<uint8_t, 32> sha{};
-    const bool ours = mv::ReadWhole(p.file, bytes, error) && coop::this_pc::Sha256(bytes.data(), bytes.size(), sha.data()) &&
-                      sha == p.sha;
-    Wipe(bytes);
-    return ours && Remove(p.file);
-}
-
-// Writes `from`'s bytes as `to`, never over a file there, and reads them back. A key is private from its first
-// byte; with no list to give it, it is not written. A file that was written is added to `placed`, whatever the
-// read back says. `spoil` is the selftest's: the read back fails.
-bool Copy(const std::wstring& from, const std::wstring& to, bool key, bool flush, bool spoil,
-          std::vector<Placed>& placed) {
-    const _SECURITY_ATTRIBUTES* security = key ? coop::private_acl::KeySecurity() : nullptr;
-    if (key && !security) {
-        UE_LOGW("data_place: %s is not copied: no private access list could be built for it", ForLog(from).c_str());
-        return false;
-    }
-    std::string bytes;
-    unsigned long error = 0;
-    Placed wrote{to, {}};
-    if (!mv::ReadWhole(from, bytes, error) || !coop::this_pc::Sha256(bytes.data(), bytes.size(), wrote.sha.data())) {
-        UE_LOGW("data_place: %s did not read (error %lu)", ForLog(from).c_str(), error);
-        Wipe(bytes);
-        return false;
-    }
-    const atomic_file::Result r = atomic_file::Write(
-        to, bytes, atomic_file::Mode::CreateOnly, flush ? atomic_file::Sync::ToDisk : atomic_file::Sync::Cached,
-        security);
-    if (r.ok()) placed.push_back(std::move(wrote));
-    std::string back;
-    const bool same = r.ok() && !spoil && mv::ReadWhole(to, back, error) && back == bytes;
-    if (!same) {
-        UE_LOGW("data_place: %s was not written: %s", ForLog(to).c_str(),
-                r.ok() ? "it does not read back as written" : atomic_file::Describe(r).c_str());
-    }
-    Wipe(bytes);
-    Wipe(back);
-    return same;
-}
 
 }  // namespace
 
@@ -224,7 +154,7 @@ void Places::Bring(const std::wstring& from, const std::wstring& to) {
 
     // 4: the commit.
     const rec::Row before = row_;
-    row_.personal = IsMod(to) ? std::wstring() : to;
+    row_.personal = Chosen(to);
     row_.leaving = Word(from);
     row_.personalChange.reset();
     Happened(from);
@@ -314,7 +244,7 @@ void Places::Use(const std::wstring& from, const std::wstring& to) {
     if (!Put(t, pm::Mark{pm::Says::Here, {}})) return fail(3, pm::PathIn(to));
     // 4: the commit.
     const rec::Row before = row_;
-    row_.personal = IsMod(to) ? std::wstring() : to;
+    row_.personal = Chosen(to);
     row_.leaving = from.empty() ? std::wstring() : Word(from);
     row_.personalChange.reset();
     Happened(from);
@@ -364,7 +294,7 @@ void Places::UseModFolder() {
     };
     if (!Put(t, pm::Mark{pm::Says::Here, {}})) return fail(3, pm::PathIn(to));
     const rec::Row old = row_;
-    row_.personal.clear();
+    row_.personal = Chosen(to);
     row_.leaving.clear();
     row_.personalChange.reset();
     Happened(to);

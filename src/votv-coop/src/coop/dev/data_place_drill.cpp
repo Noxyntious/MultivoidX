@@ -131,8 +131,8 @@ bool Choose(const fs::path& root) {
                        : std::string("the window opens with an order to give or to cancel");
         }))
         return false;
-    // Beside the game's saves is marked and never ordered: that folder is the person's own.
-    if (!PressPart(&DW::Parts::savesBox, "Beside the game's saves") || !Check([] {
+    // The home folder is marked and never ordered: that folder is the person's own.
+    if (!PressPart(&DW::Parts::homeBox, "The MultivoidX folder in AppData") || !Check([] {
             return DW::DevOrderLive() ? std::string() : std::string("a marked choice that differs has a dead button");
         }))
         return false;

@@ -70,6 +70,12 @@ std::wstring Places::Word(const std::wstring& folder) const {
     return IsMod(folder) ? std::wstring(rec::kModWord) : folder;
 }
 
+// With a home folder, no value means "not chosen yet": the mod's own folder is then written down as the choice it is.
+std::wstring Places::Chosen(const std::wstring& folder) const {
+    if (!IsMod(folder)) return folder;
+    return env_.home.empty() ? std::wstring() : std::wstring(rec::kModWord);
+}
+
 const State& Places::Start() {
     if (started_) return state_;
     started_ = true;
@@ -91,6 +97,7 @@ const State& Places::Start() {
         }
         if (record_ != rec::Status::BadRow) Stand();
         if (!row_.leaving.empty() && !state_.personal.empty()) FinishLeaving();
+        TakeHome();
         if (row_.personalChange && state_.trouble != Trouble::Busy) Change();
         Downloaded(reading.otherDownloads);
         KeepStanding();
@@ -159,6 +166,32 @@ void Places::Stand() {
     state_.personal = folder;
 }
 
+// An install that chose no folder keeps its files in the home folder, which no update empties: what the home folder
+// holds is used, else the mod folder's files are brought there. It is an order like the player's, and the record holds
+// it before the change begins, so a death inside the change finds it again. Where the home folder cannot be had, the
+// mod's folder serves this time.
+void Places::TakeHome() {
+    if (env_.home.empty() || IsMod(env_.home) || state_.trouble != Trouble::None || state_.personal.empty()) return;
+    if (!row_.personal.empty() || row_.personalChange) return;
+    {
+        pm::Lock lock;  // a game that runs on it now: the next start asks again
+        if (lock.Take(env_.home, pm::Hold::Alone, false) == pm::Got::Sharing) return;
+    }
+    const mv::Look look = mv::LookAt(env_.home, env_.user, env_.anothers);
+    // Another install's change stands half made there: it is that install's to finish.
+    if (!look.ok || look.mark == pm::Says::Taking || (look.files && look.mark == pm::Says::Moved)) return;
+    const place_rules::Refusal refusal = place_rules::Check(env_.home, env_.around).refusal;
+    if (refusal != place_rules::Refusal::None) {
+        UE_LOGW("data_place: the home folder %s is not used (refusal %d)", ForLog(env_.home).c_str(),
+                static_cast<int>(refusal));
+        return;
+    }
+    const rec::Row before = row_;
+    row_.personalChange = rec::Change{env_.home, look.files ? rec::How::Use : rec::How::Bring, look.key};
+    if (row_.downloaded.empty() && !row_.downloadedChange) row_.downloadedChange = env_.home;
+    if (!SaveRow()) row_ = before;
+}
+
 void Places::FinishLeaving() {
     const std::wstring old = Resolve(row_.leaving);
     if (!Same(old, state_.personal)) {
@@ -199,7 +232,7 @@ void Places::Downloaded(const std::vector<std::wstring>& others) {
                 UE_LOGW("data_place: the folder %s could not be made (error %lu)", ForLog(to).c_str(), e);
             }
             row_.leavingDownloaded = Word(current);
-            row_.downloaded = IsMod(to) ? std::wstring() : to;
+            row_.downloaded = Chosen(to);
         }
         row_.downloadedChange.reset();
         if (SaveRow()) current = Resolve(row_.downloaded);

@@ -38,7 +38,10 @@ struct Listing {
 
 // The group in `folder`. It fails on a link or junction inside the group, and on a file that does not open
 // unless it is a key file of another account. `user` is this account's SID bytes.
-Listing List(const std::wstring& folder, const std::vector<uint8_t>& user, const AnothersKey& anothers);
+// `tail` is what every file there carries after its name, as a mod manager leaves the files of a mod it switched off
+// (`.old`): a file without it is passed over, and `rel` is the name without it.
+Listing List(const std::wstring& folder, const std::vector<uint8_t>& user, const AnothersKey& anothers,
+             const std::wstring& tail = {});
 
 // The key file of a folder, and this account's own beside it.
 inline constexpr const wchar_t* kKeyFile = L"multivoid_identity.key";

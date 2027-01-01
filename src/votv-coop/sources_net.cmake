@@ -107,6 +107,10 @@ set(VOTVCOOP_NET_SOURCES
     src/coop/mod_data/data_place_selftest.cpp
     src/coop/mod_data/legacy_note.cpp
     src/coop/mod_data/place_change.cpp
+    src/coop/mod_data/place_copy.cpp
+    src/coop/mod_data/place_home_selftest.cpp
+    src/coop/mod_data/place_import.cpp
+    src/coop/mod_data/place_import_selftest.cpp
     src/coop/mod_data/place_mark.cpp
     src/coop/mod_data/place_mark_selftest.cpp
     src/coop/mod_data/place_move.cpp

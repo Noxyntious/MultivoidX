@@ -12,7 +12,7 @@ Voices of the Void (VOTV) is a single-player game about running a signal observa
 
 ## Install and update
 
-Install Multivoid through the mod manager (r2modman or the Thunderstore Mod Manager). It sets up the loader for you; there is nothing else to configure. **Back up your saves** first. Update the same way, but note that **an update empties the mod's folder**, where your settings, player key, bans and your guests' inventories are. To keep them, copy them out before the update and back after it: [which files](https://github.com/VOTV-MP/Multivoid/blob/main/docs/install.md#your-files).
+Install Multivoid through the mod manager (r2modman or the Thunderstore Mod Manager). It sets up the loader for you; there is nothing else to configure. **Back up your saves** first. Update the same way: your settings, player key, bans and your guests' inventories are kept in `%LOCALAPPDATA%\MultivoidX`, which an update does not touch ([which files](https://github.com/Noxyntious/MultivoidX/blob/main/docs/install.md#your-files)). Coming from Multivoid, switch it off but do not uninstall it: MultivoidX offers to copy your files at its first start.
 
 Start the game: a **Join a game** button appears in the main menu. Manual install and troubleshooting: [install guide](https://github.com/VOTV-MP/Multivoid/blob/main/docs/install.md).
 

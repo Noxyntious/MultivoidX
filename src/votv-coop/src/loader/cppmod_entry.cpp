@@ -16,6 +16,7 @@
 
 #include "bootstrap/boot.h"
 #include "bootstrap/detach.h"
+#include "bootstrap/other_multivoid.h"
 #include "bootstrap/refuse_dialog.h"
 #include "ue_wrap/core/log.h"
 
@@ -338,6 +339,12 @@ extern "C" __declspec(dllexport) void* start_mod() {
             L"\n\nThen restart the game.";
         bootstrap::ShowRefuseDialog(L"Multivoid -- old install found", body);
         return nullptr;  // measured era-safe: m_is_started=false, all fire_* null-guard
+    }
+
+    // Another Multivoid in the mods folder: on, it ends here; off, its files may be brought over before ours are asked for.
+    if (!bootstrap::other_multivoid::MayStart()) {
+        ue_wrap::log::Flush();
+        return nullptr;
     }
 
     const bootstrap::StartResult r = bootstrap::StartOnce("cppmod");

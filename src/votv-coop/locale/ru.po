@@ -1220,10 +1220,6 @@ msgstr "Под именем"
 msgid "Below stats"
 msgstr "Под статами"
 
-#: src/ui/data_place_window.cpp
-msgid "Beside the game's saves"
-msgstr "Рядом с сохранениями игры"
-
 #: src/ui/host_tools/host_tools_event_pane.cpp
 msgid "Bind"
 msgstr "Назначить"
@@ -4077,6 +4073,10 @@ msgstr "Этот путь закрыт, пока вы играете вмест�
 msgid "That's your own server -- you're already hosting it."
 msgstr "Это ваш собственный сервер -- вы уже его открыли."
 
+#: src/ui/data_place_window.cpp
+msgid "The MultivoidX folder in AppData"
+msgstr "Папка MultivoidX в AppData"
+
 #: src/coop/dev/event_trigger.cpp
 msgid "The Romeo and Sierra satellite dish servers break down."
 msgstr "Серверы тарелок Romeo и Sierra выходят из строя."
@@ -5815,8 +5815,8 @@ msgid "You are digging too fast."
 msgstr "Вы копаете слишком быстро."
 
 #: src/coop/net/end_reason.cpp
-msgid "You are joining as the same player as the host, so you cannot join. Both games use the same mod folder, so the mod takes them for one player. To play as two players on one PC, give the second game a mod folder of its own (in a mod manager, another profile)."
-msgstr "Войти нельзя: мод считает вас и хоста одним игроком, потому что обе игры используют одну папку мода. Чтобы играть вдвоём на одном ПК, дайте второй игре свою папку мода (в менеджере модов это другой профиль)."
+msgid "You are joining as the same player as the host, so you cannot join. Both games use the same player files, so the mod takes them for one player. To play as two players on one PC, choose another folder for the second game's files in Settings > Multiplayer: Mod files."
+msgstr "Войти нельзя: мод считает вас и хоста одним игроком, потому что обе игры используют одни и те же файлы игрока. Чтобы играть вдвоём на одном ПК, выберите для файлов второй игры другую папку: Настройки > Мультиплеер: Файлы мода."
 
 #: src/coop/comms/mute_notice.cpp
 #, c-format

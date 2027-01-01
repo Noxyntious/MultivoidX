@@ -38,6 +38,9 @@ struct Surroundings {
 };
 Surroundings Here();
 
+// %LOCALAPPDATA%\MultivoidX of this account, "" when Windows does not say where that is. It is not made here.
+std::wstring HomeFolder();
+
 struct Verdict {
     Refusal refusal = Refusal::None;
     bool    noAccessLists = false;  // a note, never a refusal: the drive cannot hide the key from other accounts

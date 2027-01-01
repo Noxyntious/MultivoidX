@@ -55,6 +55,8 @@ bool RunSelftest(bool walks) {
             selftest::RunMarkCases(check, scratch);
             selftest::RunMoveCases(check, scratch);
             selftest::RunStartCases(check, scratch);
+            selftest::RunHomeCases(check, scratch);
+            selftest::RunImportCases(check, scratch);
             selftest::RunUndoneCases(check, scratch);
             if (walks) selftest::RunWalkCases(check, scratch);
         }

@@ -2,6 +2,7 @@
 
 #include "coop/mod_data/data_place.h"
 
+#include "import_steps.h"
 #include "places.h"
 
 #include "coop/atomic_file/private_acl.h"
@@ -18,6 +19,8 @@ namespace {
 Env LiveEnv() {
     Env env;
     env.modDir = ue_wrap::paths::ModDataDir();
+    // A rig's games are several players of one account: each keeps to its own mod folder.
+    if (!coop::place_record::RigStarted()) env.home = HomeFolder();
     env.at.file = coop::place_record::FilePath();
     env.at.mod = coop::place_rules::Canonical(env.modDir);
     env.at.pc = coop::place_record::PcBinding();
@@ -85,9 +88,9 @@ bool IsModFolder(const std::wstring& folder) {
     return !form.empty() && form == coop::place_rules::Canonical(ModFolder());
 }
 
-std::wstring BesideSaves() {
-    const std::wstring& saves = Live().Around().saves;
-    return saves.empty() ? std::wstring() : saves + L"\\multivoid";
+const std::wstring& HomeFolder() {
+    static const std::wstring home = coop::place_rules::HomeFolder();
+    return home;
 }
 
 coop::place_rules::Refusal TypedRefusal(const std::wstring& folder) {
@@ -108,7 +111,10 @@ std::wstring FolderFor(const std::wstring& chosen, bool readMark) {
     for (wchar_t& c : folder)
         if (c == L'/') c = L'\\';
     while (folder.size() > 3 && folder.back() == L'\\') folder.pop_back();
-    if (folder.empty() || coop::place_rules::LowerForm(folder) == coop::place_rules::LowerForm(ModFolder())) return folder;
+    const std::wstring form = coop::place_rules::LowerForm(folder);
+    if (folder.empty() || form == coop::place_rules::LowerForm(ModFolder()) ||
+        form == coop::place_rules::LowerForm(HomeFolder()))
+        return folder;
     const size_t sep = folder.find_last_of(L'\\');
     if (sep != std::wstring::npos && ::_wcsicmp(folder.c_str() + sep + 1, L"multivoid") == 0) return folder;
     coop::place_mark::Mark mark;
@@ -124,3 +130,13 @@ coop::place_move::Listing FilesIn(const std::wstring& folder) {
 }
 
 }  // namespace coop::data_place
+
+namespace coop::place_import {
+
+std::optional<Found> Look(const std::vector<std::wstring>& switchedOff) {
+    return Look(coop::data_place::LiveEnv(), switchedOff);
+}
+
+bool Bring(const Found& found, std::wstring& failed) { return Bring(coop::data_place::LiveEnv(), found, failed); }
+
+}  // namespace coop::place_import

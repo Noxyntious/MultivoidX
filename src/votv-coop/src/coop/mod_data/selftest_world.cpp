@@ -67,6 +67,14 @@ void SeedOthers(const std::wstring& folder) {
         coop::atomic_file::scratch::Put(fs::path(folder) / rel, Body("stays", rel).c_str());
 }
 
+void SwitchOff(const std::wstring& folder) {
+    std::error_code ec;
+    for (const auto& [rel, bytes] : Files(folder, true)) {
+        const fs::path file = fs::path(folder) / rel;
+        fs::rename(file, file.native() + L".old", ec);
+    }
+}
+
 bool Complete(const std::wstring& folder) {
     std::string set;
     for (const wchar_t* rel : kSeeded) {

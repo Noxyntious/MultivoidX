@@ -23,15 +23,18 @@ namespace {
 constexpr DWORD kPathCap = 32768;
 std::atomic<uint64_t> g_longNameAsks{0};
 
-// The game's saves folder, where Windows keeps this account's local app data.
-std::wstring SavesFolder() {
+// `tail` under this account's local app data, "" when Windows does not say where that is.
+std::wstring InLocalAppData(const wchar_t* tail) {
     PWSTR known = nullptr;
     std::wstring out;
     if (SUCCEEDED(::SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &known)) && known)
-        out = std::wstring(known) + L"\\VotV\\Saved\\SaveGames";
+        out = std::wstring(known) + tail;
     if (known) ::CoTaskMemFree(known);
     return out;
 }
+
+// The game's saves folder.
+std::wstring SavesFolder() { return InLocalAppData(L"\\VotV\\Saved\\SaveGames"); }
 
 std::wstring Backslashed(std::wstring p) {
     for (wchar_t& c : p)
@@ -139,6 +142,8 @@ std::wstring ManagerProfile() {
 }
 
 }  // namespace
+
+std::wstring HomeFolder() { return InLocalAppData(L"\\MultivoidX"); }
 
 Surroundings Here() {
     Surroundings at;

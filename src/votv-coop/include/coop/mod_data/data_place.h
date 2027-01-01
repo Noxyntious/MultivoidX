@@ -4,7 +4,8 @@
 //   downloaded  DownloadedDir()  content: what can be fetched again
 //   remade      ue_wrap::paths::ModDataDir(), the package's folder: what the mod makes again
 //
-// The first two are the mod's folder unless the record beside the game's saves names another. They are settled
+// The first two are the home folder, %LOCALAPPDATA%\MultivoidX, which no update empties, unless the record beside
+// the game's saves names another; the mod's folder serves where the home folder cannot be had. They are settled
 // once a process, by the first thread that asks, before the first config read: that start also makes a change
 // of place the player ordered. It reads no config row. coop/mod_data/places.h has its steps.
 
@@ -49,14 +50,15 @@ Ordered Pending();
 const std::wstring& ModFolder();
 bool IsModFolder(const std::wstring& folder);
 
-// The folder of the choice "Beside the game's saves", "" when Windows does not say where they are. Any thread.
-std::wstring BesideSaves();
+// The home folder, "" when Windows does not say where this account's app data is. Any thread.
+const std::wstring& HomeFolder();
 
 // What can be said of a folder while it is typed: its text and its drive's letter, no file is asked, so
 // NotWritable and a short name come only with the order's answer. Any thread.
 coop::place_rules::Refusal TypedRefusal(const std::wstring& folder);
 
-// The folder the files would lie in when the player names `chosen`: itself when it is the mod's (by its text), is called
+// The folder the files would lie in when the player names `chosen`: itself when it is the mod's or the home one (by its
+// text), is called
 // `multivoid`, or (with `readMark`, which reads the disk) holds a folder's mark; else `multivoid` inside it.
 std::wstring FolderFor(const std::wstring& chosen, bool readMark);
 

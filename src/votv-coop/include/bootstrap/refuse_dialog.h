@@ -31,4 +31,10 @@ namespace bootstrap {
 // showed; probing for the window from outside proved unreliable.
 void ShowRefuseDialog(const std::wstring& title, const std::wstring& body);
 
+// The same modal as a question, and it BLOCKS until the player answers: for the one caller that has a decision left,
+// start_mod before it starts anything (bootstrap/other_multivoid), where the game waits on the loader's call and nothing
+// of it has run. `buttons` is MessageBoxW's MB_* button set; `okLabel` renames an OK button. The answer is MessageBoxW's
+// ID*, or 0 when the modal could not be shown.
+int AskDialog(const std::wstring& title, const std::wstring& body, unsigned buttons, const std::wstring& okLabel = {});
+
 }  // namespace bootstrap

@@ -490,7 +490,7 @@ A file that cannot be opened, or an older one that cannot be copied before it is
 stays as it is, nothing of theirs is saved for the rest of the hosted world, and the host is told `[?]`. The save list's Duplicate takes the source's set to the copy `[?]`. The copy that
 is written is the one taken when the game gathered the world into its save object, which during
 a game event is not the moment of the save (see [join.md](join.md), the save transfer). The
-profiles are kept per save file, under `coop_players\<save>\` in the hosting game's mod folder (`Mods\Multivoid`), with a small `set.txt` beside them that says whether
+profiles are kept per save file, under `coop_players\<save>\` in the hosting player's files (`%LOCALAPPDATA%\MultivoidX`), with a small `set.txt` beside them that says whether
 the folder holds that save's whole set. Which save the world stands in is read from the game itself, so every way a world is loaded counts, and every save of the
 world, a single-player one too, takes the set along. One world is written under more than one name (a quicksave writes a new subsave file, a plain save after loading
 one writes the main slot), so a save to another name brings the whole set beside that file before anything is written there. No stored profile is deleted: what stood
@@ -499,8 +499,8 @@ older build's, or a file copied in) takes one from the folders of the same main 
 cannot be reached or finished, nothing is read or written for that world and a joiner waits for it. When the old files under a name can be neither marked nor moved,
 that run of the game reads and writes no profile under it. What a save could not store keeps the bytes it had at that save and is tried again every two seconds, at a
 session's end and at the game's exit; the host is told when that begins and when it is stored `[?]`. A profile reaches the host up to a second after its pickup, so a save inside that second holds one a pickup behind.
-Two games cannot start hosting the same save; a save written under another save's name while that one is hosted elsewhere replaces it, as in the game itself. The identity a set is filed under is a key in each player's own mod folder, sealed to the
-Windows install: a copy of that folder is useless on another PC (a running program is not stopped), and each mod folder is one player `[?]` (`coop/net/peer_identity`; [install.md](install.md#your-player-key)). The world-side effect of a pickup or a drop is on the props lane.
+Two games cannot start hosting the same save; a save written under another save's name while that one is hosted elsewhere replaces it, as in the game itself. The identity a set is filed under is a key among each player's own files, sealed to the
+Windows install: a copy of that folder is useless on another PC (a running program is not stopped), and each folder of files is one player `[?]` (`coop/net/peer_identity`; [install.md](install.md#your-player-key)). The world-side effect of a pickup or a drop is on the props lane.
 
 With the host's rule `net.hunger_shared` (Slower hunger in larger groups; off by default) each player's hunger runs at
 players^-0.44 of the game's rate, 74% for two and 54% for four, written on each peer's own player through the game's own

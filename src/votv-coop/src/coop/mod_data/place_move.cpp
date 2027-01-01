@@ -42,7 +42,15 @@ struct Walk {
     const std::wstring&          root;
     const std::vector<uint8_t>&  user;
     const AnothersKey&           anothers;
+    const std::wstring&          tail;
     Listing                      out;
+
+    // `name` without the tail; "" for a file that does not carry it.
+    std::wstring Bare(const std::wstring& name) const {
+        if (tail.empty()) return name;
+        return name.size() > tail.size() && EndsWith(name, tail.c_str()) ? name.substr(0, name.size() - tail.size())
+                                                                         : std::wstring();
+    }
 
     void Fail(const std::wstring& path, DWORD error) {
         out.ok = false;
@@ -52,7 +60,7 @@ struct Walk {
 
     // One file of the group: its size, or whose it is when it does not open.
     void Add(const std::wstring& rel, bool key) {
-        const std::wstring path = Join(root, rel);
+        const std::wstring path = Join(root, rel) + tail;
         if (key && anothers && anothers(path)) {
             out.anothers.push_back(path);
             return;
@@ -92,8 +100,10 @@ struct Walk {
             return;
         }
         do {
-            const std::wstring name = fd.cFileName;
+            std::wstring name = fd.cFileName;
             if (name == L"." || name == L"..") continue;
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) name = Bare(name);
+            if (name.empty()) continue;
             each(rel.empty() ? name : rel + L"\\" + name, name, fd);
         } while (out.ok && ::FindNextFileW(h, &fd));
         const DWORD e = ::GetLastError();
@@ -137,8 +147,9 @@ struct Walk {
 
 }  // namespace
 
-Listing List(const std::wstring& folder, const std::vector<uint8_t>& user, const AnothersKey& anothers) {
-    Walk walk{folder, user, anothers, {}};
+Listing List(const std::wstring& folder, const std::vector<uint8_t>& user, const AnothersKey& anothers,
+             const std::wstring& tail) {
+    Walk walk{folder, user, anothers, tail, {}};
     walk.Top();
     return std::move(walk.out);
 }

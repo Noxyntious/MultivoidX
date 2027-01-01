@@ -113,7 +113,7 @@ constexpr Row kRows[] = {
     {EndReason::WorldNotSent,            {"MV-H38", L10N_MARK("The host could not send its world to this machine.")}},
     {EndReason::MalformedPicture,        {"MV-H39", L10N_MARK("This machine sent the host pictures an honest sender never makes.")}},
     {EndReason::MalformedJoin,           {"MV-H40", L10N_MARK("Your game sent join data this server could not read. Make sure you both run the same Multivoid build.")}},
-    {EndReason::HostsOwnIdentity,        {"MV-H41", L10N_MARK("You are joining as the same player as the host, so you cannot join. Both games use the same mod folder, so the mod takes them for one player. To play as two players on one PC, give the second game a mod folder of its own (in a mod manager, another profile).")}},
+    {EndReason::HostsOwnIdentity,        {"MV-H41", L10N_MARK("You are joining as the same player as the host, so you cannot join. Both games use the same player files, so the mod takes them for one player. To play as two players on one PC, choose another folder for the second game's files in Settings > Multiplayer: Mod files.")}},
     {EndReason::WispThrewYouOut,         {"MV-H42", L10N_MARK("A wisp threw you out of the game. You can join again.")}},
     {EndReason::HostWispQuit,            {"MV-H43", L10N_MARK("A wisp closed the host's game.")}},
     // Said here and never sent: this game's own choice of folder (coop/mod_data/data_place), for a host start and a join alike.

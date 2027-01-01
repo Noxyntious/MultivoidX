@@ -1192,10 +1192,6 @@ msgstr "名字下方"
 msgid "Below stats"
 msgstr "状态下方"
 
-#: src/ui/data_place_window.cpp
-msgid "Beside the game's saves"
-msgstr "游戏存档旁边"
-
 #: src/ui/host_tools/host_tools_event_pane.cpp
 msgid "Bind"
 msgstr "绑定"
@@ -4047,6 +4043,10 @@ msgstr "一起玩的时候不能走这条路。"
 msgid "That's your own server -- you're already hosting it."
 msgstr "那是你自己的服务器——你已经在主持这局游戏了。"
 
+#: src/ui/data_place_window.cpp
+msgid "The MultivoidX folder in AppData"
+msgstr "AppData 中的 MultivoidX 文件夹"
+
 #: src/coop/dev/event_trigger.cpp
 msgid "The Romeo and Sierra satellite dish servers break down."
 msgstr "Romeo 和 Sierra 卫星天线的服务器发生故障。"
@@ -5781,8 +5781,8 @@ msgid "You are digging too fast."
 msgstr "你挖得太快了。"
 
 #: src/coop/net/end_reason.cpp
-msgid "You are joining as the same player as the host, so you cannot join. Both games use the same mod folder, so the mod takes them for one player. To play as two players on one PC, give the second game a mod folder of its own (in a mod manager, another profile)."
-msgstr "无法加入：两个游戏使用同一个模组文件夹，所以模组把你和房主当作同一名玩家。要在一台电脑上以两名玩家游玩，请给第二个游戏单独的模组文件夹（在模组管理器中即另一个配置文件）。"
+msgid "You are joining as the same player as the host, so you cannot join. Both games use the same player files, so the mod takes them for one player. To play as two players on one PC, choose another folder for the second game's files in Settings > Multiplayer: Mod files."
+msgstr "无法加入：两个游戏使用同一份玩家文件，所以模组把你和房主当作同一名玩家。要在一台电脑上以两名玩家游玩，请在“设置 > 多人游戏：模组文件”中为第二个游戏的文件选择另一个文件夹。"
 
 #: src/coop/comms/mute_notice.cpp
 #, c-format

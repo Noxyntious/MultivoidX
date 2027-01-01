@@ -36,6 +36,15 @@ Roots InstallRoots();
 // out, which only the drill's red does.
 std::vector<OtherMod> Census(const Roots& roots, bool readEnabledTxt = true);
 
+// A folder beside ours that holds a Multivoid of its own (by its name: multivoid, multivoidx, or a mod manager's
+// <Team>-Multivoid), and whether UE4SS starts what is in it: a mod manager that switches a mod off renames its files.
+struct Sibling {
+    std::wstring folder;  // the whole path
+    std::string  shown;   // its name as a player reads it
+    bool         on = false;
+};
+std::vector<Sibling> Siblings(const Roots& roots);
+
 // Takes the census of this install once and logs it. One directory read at boot.
 void Run();
 

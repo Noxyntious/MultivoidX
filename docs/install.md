@@ -153,15 +153,17 @@ from the folder that contains `VotV-Win64-Shipping.exe`, then install normally.
   version.
 - Manual: overwrite the `Mods\Multivoid` folder with the new zip's `mod\`
   contents.
-- **An update or a reinstall through a mod manager empties the mod's folder**, and what the mod
-  keeps for you is in it unless you [chose another folder](#choosing-the-folder). To keep your
-  player, your settings, your bans and your guests' inventories, choose one before the update, or
-  copy the files named under [Your files](#your-files) out before and back after, with the game
-  closed `[?]`.
-- Coming from build 397: those files are in
-  `%LOCALAPPDATA%\VotV\Saved\SaveGames\multivoid`. Update first; then [choose](#choosing-the-folder)
-  **Beside the game's saves** and take the files that are there, or, with the game closed, copy what
-  that folder holds into the mod's folder, replacing any file of the same name `[?]`.
+- **An update or a reinstall through a mod manager empties the mod's folder.** What the mod keeps
+  for you is not in it: [your files](#your-files) lie in `%LOCALAPPDATA%\MultivoidX`, which no update
+  touches, unless you [chose the mod folder](#choosing-the-folder) yourself.
+- **Coming from Multivoid:** the two cannot run together. Switch Multivoid off in the mod manager,
+  but do not uninstall it yet, since your files are in its folder. At its first start MultivoidX
+  finds them, as the manager left them (`.old`) or in the folder you had chosen, and offers to copy
+  them; Multivoid keeps its own. It asks only while MultivoidX has no files of yours. With both
+  switched on, a popup names the other one and closes the game.
+- Coming from build 397 of Multivoid: those files are in
+  `%LOCALAPPDATA%\VotV\Saved\SaveGames\multivoid`. With the game closed, copy what that folder holds
+  into `%LOCALAPPDATA%\MultivoidX` before the first start `[?]`.
 - Host and joiners must run the **same build** — the game refuses a mismatched
   join with a popup telling you which side is older.
 
@@ -178,9 +180,9 @@ from the folder that contains `VotV-Win64-Shipping.exe`, then install normally.
 - Manual: delete the `Mods\Multivoid` folder. The game boots completely stock
   without it (UE4SS may remain; it does nothing on its own).
 
-Uninstalling takes what the mod keeps for you in the `Mods\Multivoid` folder (under a mod manager,
-the same folder inside the manager's profile): copy out what you want to keep first (see
-[Your files](#your-files)). A folder you [chose](#choosing-the-folder) stays; delete it yourself.
+Uninstalling leaves [your files](#your-files) in `%LOCALAPPDATA%\MultivoidX`, or in the folder you
+[chose](#choosing-the-folder); delete it yourself. Only files you had chosen to keep in the mod folder
+go with it: copy those out first.
 
 For a full clean sweep, also delete the mod's diagnostics next to the
 executable unless noted (all optional — they only store logs and reports):
@@ -196,8 +198,10 @@ them there, the files `multivoid.ini`, `multivoid.ini.example`, `multivoid-playe
 
 ## Your files
 
-What the mod keeps for you is in one place, the `Mods\Multivoid` folder (under a mod manager, the
-same folder inside the manager's profile), unless you [chose another](#choosing-the-folder):
+What the mod keeps for you is in one place, the folder `%LOCALAPPDATA%\MultivoidX`, unless you
+[chose another](#choosing-the-folder). Under Proton that is inside the game's prefix, as the saves are.
+Files an earlier build kept in the mod's folder are copied there at the first start, and the old ones
+stay in a `moved-<date>` folder. Where the folder cannot be made, the mod's folder is used that time.
 
 - `multivoid.ini`, your settings;
 - `multivoid_identity.key`, your [player key](#your-player-key);
@@ -221,7 +225,7 @@ A backup also holds, in `multivoid-inventories`, what your guests carried beside
 and its main save, with their ids and names: to restore such a save, put those folders back into
 `coop_players` together with it `[?]`.
 
-- **Do not send the `Mods\Multivoid` folder to anyone**: it holds your lobby password, the
+- **Do not send the `MultivoidX` folder to anyone**: it holds your lobby password, the
   addresses of players, your bans and your key. To share a world, send the one `.sav` file.
 - A `multivoid.ini` you paste in or replace is in force: nickname, port, lobby password and the
   rest.
@@ -236,9 +240,9 @@ and its main save, with their ids and names: to restore such a save, put those f
 
 In the game's Settings, the mod's section **Mod files** has a row for **Your files** (the key, the
 settings, bans, rights, guests' inventories, your own skins) and one for **Downloaded files** (what
-hosts sent you). **Change...** offers the mod folder, a folder beside the game's saves
-(`%LOCALAPPDATA%\VotV\Saved\SaveGames\multivoid`) or a folder of your own on a drive of this PC,
-where the mod makes a `multivoid` folder inside.
+hosts sent you). **Change...** offers the mod folder, the MultivoidX folder in AppData
+(`%LOCALAPPDATA%\MultivoidX`, where they are to begin with) or a folder of your own on a drive of this
+PC, where the mod makes a `multivoid` folder inside.
 
 - The change is made at the next start of the game. Your files are copied, and the old ones stay in
   the old folder, in a `moved-<date>` folder, until you delete them. Downloaded files are not copied:
@@ -258,8 +262,9 @@ where the mod makes a `multivoid` folder inside.
 ## Your player key
 
 Your identity is one key file, `multivoid_identity.key` among [your files](#your-files) (by default
-`Mods\Multivoid`), which only your Windows account can read. Each mod folder
-has its own key, so two installs, or two mod manager profiles, are two players `[?]`.
+`%LOCALAPPDATA%\MultivoidX`), which only your Windows account can read. Two installs, or two mod
+manager profiles, share that folder and are one player; a second install with a
+[folder of its own](#choosing-the-folder) is a second player `[?]`.
 
 **To get a new identity, close the game and delete the key file**: the next start makes a new key,
 and hosts no longer give you your inventory back `[?]`.
@@ -270,7 +275,7 @@ and hosts no longer give you your inventory back `[?]`.
   9.0 gives each new prefix its own machine id, so this holds between Proton installs too (a prefix
   made by an older Proton was not checked) `[?]`. The seal does not stop a program already running on
   this PC as you.
-- A second Windows account that shares the mod folder and cannot read the key keeps its own beside
+- A second Windows account that shares the folder of your files and cannot read the key keeps its own beside
   it, as `multivoid_identity_<a code for that account>.key`; where it may not write that folder, each
   launch runs on a temporary identity and the log says so `[?]`.
 - A file that is not a readable key is set aside and a new one made. If the file cannot be opened
@@ -284,6 +289,9 @@ and hosts no longer give you your inventory back `[?]`.
 - **"Multivoid — old install found" dialog** — leftovers of a pre-mod-folder
   install are still next to the game's executable. Follow
   [Upgrading](#upgrading-from-an-old-pre-mod-folder-install).
+- **"Another Multivoid is switched on" dialog** — MultivoidX and Multivoid, or two copies of one of
+  them, are on in the same profile. Press **Close game**, switch one off in the mod manager and start
+  again. Keep the one you switched off installed until its [files were copied](#updating).
 - **"Multivoid is installed twice" dialog** — two copies of the mod folder are
   installed (for example one via the manager and one by hand). Remove one,
   restart the game.

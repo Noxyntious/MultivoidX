@@ -21,6 +21,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_ue_wrap.cmake)
 set(VOTVCOOP_SOURCES
     src/bootstrap/dllmain.cpp
     src/bootstrap/boot.cpp
+    src/bootstrap/other_multivoid.cpp
     src/bootstrap/refuse_dialog.cpp
     src/loader/cppmod_entry.cpp
     src/loader/cppmod_stubs.asm

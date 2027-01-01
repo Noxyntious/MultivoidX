@@ -947,9 +947,6 @@ msgstr "[[Below name]]"
 msgid "Below stats"
 msgstr "[[Below stats]]"
 
-msgid "Beside the game's saves"
-msgstr "[[Beside the game's saves]]"
-
 msgid "Bind"
 msgstr "[[Bind]]"
 
@@ -3113,6 +3110,9 @@ msgstr "[[That way is closed while playing together.]]"
 msgid "That's your own server -- you're already hosting it."
 msgstr "[[That's your own server -- you're already hosting it.]]"
 
+msgid "The MultivoidX folder in AppData"
+msgstr "[[The MultivoidX folder in AppData]]"
+
 msgid "The Romeo and Sierra satellite dish servers break down."
 msgstr "[[The Romeo and Sierra satellite dish servers break down.]]"
 
@@ -4431,8 +4431,8 @@ msgstr "[[You are banned from this server.]]"
 msgid "You are digging too fast."
 msgstr "[[You are digging too fast.]]"
 
-msgid "You are joining as the same player as the host, so you cannot join. Both games use the same mod folder, so the mod takes them for one player. To play as two players on one PC, give the second game a mod folder of its own (in a mod manager, another profile)."
-msgstr "[[You are joining as the same player as the host, so you cannot join. Both games use the same mod folder, so the mod takes them for one player. To play as two players on one PC, give the second game a mod folder of its own (in a mod manager, another profile).]]"
+msgid "You are joining as the same player as the host, so you cannot join. Both games use the same player files, so the mod takes them for one player. To play as two players on one PC, choose another folder for the second game's files in Settings > Multiplayer: Mod files."
+msgstr "[[You are joining as the same player as the host, so you cannot join. Both games use the same player files, so the mod takes them for one player. To play as two players on one PC, choose another folder for the second game's files in Settings > Multiplayer: Mod files.]]"
 
 #, c-format
 msgid "You are muted for %1$s: %2$s"

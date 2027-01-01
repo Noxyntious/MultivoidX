@@ -55,9 +55,9 @@ constexpr float   kBlockGapPx = 10.f;
 constexpr int32_t kPathCap = 300;
 constexpr int     kZOrder = 1000;     // beside the other windows of ours; the dialogs stand above
 constexpr uint8_t kCollapsed = 1, kSelfHitTestInvisible = 4;
-constexpr wchar_t kSavesWritten[] = L"%LOCALAPPDATA%\\VotV\\Saved\\SaveGames\\multivoid";
+constexpr wchar_t kHomeWritten[] = L"%LOCALAPPDATA%\\MultivoidX";
 
-enum Choice : int { kMod = 0, kSaves = 1, kOther = 2 };
+enum Choice : int { kMod = 0, kHome = 1, kOther = 2 };
 
 // ---- state (game thread) ----
 
@@ -111,8 +111,8 @@ void Retarget(bool readMark) {
         g_target = DP::ModFolder();
         return;
     }
-    if (g_choice == kSaves) {
-        g_target = DP::BesideSaves();
+    if (g_choice == kHome) {
+        g_target = DP::HomeFolder();
         return;
     }
     std::wstring typed = W(g_typed);
@@ -264,7 +264,7 @@ void OnFolder(std::vector<std::wstring> paths) {
 void OnClicked(void* button, void*) {
     if (!g_open) return;
     if (button == g_parts.modBox) Pick(kMod);
-    else if (button == g_parts.savesBox) Pick(kSaves);
+    else if (button == g_parts.homeBox) Pick(kHome);
     else if (button == g_parts.otherBox) Pick(kOther);
     else if (button == g_parts.browse) ui::file_window::Ask({"", "", "", false, true}, &OnFolder);
     else if (button == g_parts.cancel) Close("back");
@@ -282,7 +282,7 @@ void OnKey(SF::Key key) {
 // ---- closing ----
 
 void Forget() {
-    for (void* b : {g_parts.modBox, g_parts.savesBox, g_parts.otherBox, g_parts.browse, g_parts.cancel,
+    for (void* b : {g_parts.modBox, g_parts.homeBox, g_parts.otherBox, g_parts.browse, g_parts.cancel,
                     g_parts.cancelChange, g_parts.order})
         if (b) WC::Unbind(b);
     TF::Release(g_field);
@@ -353,8 +353,8 @@ void* Build() {
     if (g_group == DP::Group::Personal &&
         !Text(column, l10n::T("An update through a mod manager may delete these files."), NS::Dim(), kIndentPx, 0.f))
         return nullptr;
-    if (!Choose(column, kSaves, l10n::T("Beside the game's saves"), kBlockGapPx) ||
-        !Text(column, U8(kSavesWritten), NS::Dim(), kIndentPx, 0.f) ||
+    if (!Choose(column, kHome, l10n::T("The MultivoidX folder in AppData"), kBlockGapPx) ||
+        !Text(column, U8(kHomeWritten), NS::Dim(), kIndentPx, 0.f) ||
         !Text(column, l10n::T("A mod update does not touch them."), NS::Dim(), kIndentPx, 0.f) ||
         !Choose(column, kOther, l10n::T("Another folder"), kBlockGapPx) ||
         !Text(column, l10n::T("Type a path or press Browse. Any drive of this PC will do, but not the game's folder."), NS::Dim(),
@@ -384,10 +384,10 @@ void* Build() {
                                   0.f);
     if (!g_parts.cancel || !g_parts.order || (g_ordered && !g_parts.cancelChange)) return nullptr;
     g_parts.modBox = g_checks[kMod].button;
-    g_parts.savesBox = g_checks[kSaves].button;
+    g_parts.homeBox = g_checks[kHome].button;
     g_parts.otherBox = g_checks[kOther].button;
     g_parts.field = TF::Box(g_field);
-    for (void* b : {g_parts.modBox, g_parts.savesBox, g_parts.otherBox, g_parts.browse, g_parts.cancel, g_parts.order})
+    for (void* b : {g_parts.modBox, g_parts.homeBox, g_parts.otherBox, g_parts.browse, g_parts.cancel, g_parts.order})
         if (!WC::BindClicked(b, &OnClicked)) return nullptr;
     if (g_parts.cancelChange && !WC::BindClicked(g_parts.cancelChange, &OnClicked)) return nullptr;
     return frame.root;
@@ -427,7 +427,7 @@ void Open(DP::Group group, const std::wstring& suggest) {
     // The choice that stands: what is ordered, else what is in force.
     const std::wstring current = !suggest.empty() ? suggest : (g_ordered ? *g_ordered : g_present);
     if (Same(current, DP::ModFolder())) g_choice = kMod;
-    else if (Same(current, DP::BesideSaves())) g_choice = kSaves;
+    else if (Same(current, DP::HomeFolder())) g_choice = kHome;
     else g_choice = kOther;
     g_typed = g_choice == kOther ? U8(current) : std::string();
     TF::SetText(g_field, g_typed);
