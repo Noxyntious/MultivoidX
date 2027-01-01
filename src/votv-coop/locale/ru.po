@@ -4621,10 +4621,6 @@ msgstr "Игра хоста не может заспавнить этот пре
 msgid "The host's game has no such event."
 msgstr "В игре хоста нет такого события."
 
-#: src/ui/content_offer_dialog.cpp
-msgid "The host's own skin. Without it you see the host's backup skin."
-msgstr "Скин хоста. Пока он не скачан, вы видите хоста в запасном скине."
-
 #: src/coop/net/end_reason.cpp
 msgid "The host's world arrived damaged and could not be used."
 msgstr "Мир хоста пришёл повреждённым, и загрузить его нельзя."
@@ -4761,6 +4757,10 @@ msgstr "В следующем пойманном сигнале — два ко�
 #: src/coop/dev/event_trigger.cpp
 msgid "The next signal you catch shows two ariral ships and alien writing."
 msgstr "В следующем пойманном сигнале — два корабля ариралов и инопланетные письмена."
+
+#: src/coop/server_skins/server_skins_host.cpp
+msgid "The other players here can download the skin file you wear, to see you in it."
+msgstr "Другие игроки здесь могут скачать файл вашего скина, чтобы видеть вас в нём."
 
 #: src/coop/comms/mute_notice.cpp
 msgid "The others will see your new name when the mute ends."
@@ -4927,6 +4927,10 @@ msgstr "Не удаётся сохранить скин в папку."
 #: src/coop/player/local_body.cpp
 msgid "The skin file you chose is gone or damaged: you wear your backup skin."
 msgstr "Файл вашего скина пропал или повреждён. Сейчас надет ваш запасной скин."
+
+#: src/ui/content_offer_dialog.cpp
+msgid "The skins the players here wear. Without them you see their backup skins."
+msgstr "Скины, которые носят игроки здесь. Без них вы видите их запасные скины."
 
 #: src/coop/dev/event_trigger.cpp
 msgid "The sky goes pitch black, then comes back with a black hole in it."

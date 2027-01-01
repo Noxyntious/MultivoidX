@@ -56,7 +56,6 @@ enum class Ready : uint8_t { Yes, Reading, Gone };
 struct KindRow {
     uint8_t  number = 0;    // the content policy kind's number, also on the wire
     uint32_t largest = 0;   // the largest file of the kind: a larger one is never asked for
-    uint64_t ownBound = 0;  // what may be downloaded of the kind in one connection, apart from the others; 0: it shares theirs
     // A worker, or the store's thread for a kept file. Pure; the bytes hash to the id already.
     Checked (*check)(const Id& id, const uint8_t* bytes, size_t len) = nullptr;
     // Game thread. Gets the product, never the bytes.
@@ -73,6 +72,7 @@ struct KindRow {
     // Game thread, on the host: asked when the file's turn comes, before the upload share and bytesOf, and again while it
     // says Reading; the kind starts whatever read it needs by itself. Null: always Yes.
     Ready (*readyOf)(const Id& id) = nullptr;
+    uint64_t ownBound = 0;  // what may be downloaded of the kind in one connection, apart from the others; 0: it shares theirs
 };
 
 // Why the host will not answer an ask.

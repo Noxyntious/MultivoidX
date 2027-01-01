@@ -16,6 +16,7 @@
 #include "coop/player/local_body.h"
 #include "coop/player/roster_ledger.h"
 #include "coop/player/skin_registry.h"
+#include "coop/player/skin_shown.h"
 #include "coop/server_skins/server_skins.h"
 
 namespace coop::dev::server_skin_drill {
@@ -187,8 +188,11 @@ bool ArmPrivate() {
         TU::Invalid("the forged record never changed the ledger");
         return false;
     }
-    if (held.tag != coop::net::kSkinTagOwn || !held.value.empty()) {
-        TU::Fail("the ledger holds tag %u and %zu bytes for a guest that named a server skin", held.tag, held.value.size());
+    // The record stands, and since the host holds no file of that id for the guest, the backup is what is shown.
+    std::string shown;
+    TU::OnGT([&] { shown = coop::skin_shown::Of(1).shown; });
+    if (held.tag != coop::net::kSkinTagServer || coop::skins::IsHostSkin(shown)) {
+        TU::Fail("the ledger holds tag %u and the guest is shown in '%s', for a file nobody gave out", held.tag, shown.c_str());
         return false;
     }
     TU::StepPassed();

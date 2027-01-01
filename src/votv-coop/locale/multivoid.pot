@@ -4578,10 +4578,6 @@ msgstr ""
 msgid "The host's game has no such event."
 msgstr ""
 
-#: src/ui/content_offer_dialog.cpp
-msgid "The host's own skin. Without it you see the host's backup skin."
-msgstr ""
-
 #: src/coop/net/end_reason.cpp
 msgid "The host's world arrived damaged and could not be used."
 msgstr ""
@@ -4716,6 +4712,10 @@ msgstr ""
 
 #: src/coop/dev/event_trigger.cpp
 msgid "The next signal you catch shows two ariral ships and alien writing."
+msgstr ""
+
+#: src/coop/server_skins/server_skins_host.cpp
+msgid "The other players here can download the skin file you wear, to see you in it."
 msgstr ""
 
 #: src/coop/comms/mute_notice.cpp
@@ -4882,6 +4882,10 @@ msgstr ""
 
 #: src/coop/player/local_body.cpp
 msgid "The skin file you chose is gone or damaged: you wear your backup skin."
+msgstr ""
+
+#: src/ui/content_offer_dialog.cpp
+msgid "The skins the players here wear. Without them you see their backup skins."
 msgstr ""
 
 #: src/coop/dev/event_trigger.cpp

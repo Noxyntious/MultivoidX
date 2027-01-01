@@ -7,7 +7,7 @@
 //   nothing said yet   00 00 00
 //   a shipped skin     n  00 00            n is its number
 //   a pak skin         n  01 len value     len 1..48, n the number of the backup
-//   the server's skin  n  02 20 value      the 32 bytes of the file's SHA-256, never a name
+//   a server's skin    n  02 20 value      the 32 bytes of the file's SHA-256, never a name
 //   an own skin file   n  03 00            a file of the player's own: nothing of it crosses
 
 #pragma once
@@ -26,7 +26,7 @@ inline constexpr size_t kSkinIdBytes = 32;        // a server skin's value: the 
 
 inline constexpr uint8_t kSkinTagShipped = 0;  // the player wears the shipped skin `backup`
 inline constexpr uint8_t kSkinTagPak = 1;      // the pak skin named `value`
-inline constexpr uint8_t kSkinTagServer = 2;   // the skin file the server gives out, `value` its id
+inline constexpr uint8_t kSkinTagServer = 2;   // a skin file the server gives out, `value` its id
 inline constexpr uint8_t kSkinTagOwn = 3;      // a skin file of their own, which nobody else has
 
 // What WornName answers for kSkinTagOwn. No skin has this name: a name is letters, digits, `_` and `-`.

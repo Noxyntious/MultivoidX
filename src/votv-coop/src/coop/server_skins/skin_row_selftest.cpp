@@ -62,6 +62,28 @@ int RowCases(const char*& first, int& total) {
     p.titleLen = 1;
     p.title[0] = 't';
     take("taken back with a title", false, p);
+    // A guest's offer: the same bytes, the other way. And the host's answer to it.
+    const auto is = [&](const char* what, bool ok) {
+        ++total;
+        if (ok) ++pass;
+        else if (!first) first = what;
+    };
+    Row row;
+    const coop::net::SkinRowPayload good = GoodRow();
+    is("an offer", AcceptOffer(false, 3, &good, sizeof(good), row) && row.bytes == 100);
+    is("an offer on a guest", !AcceptOffer(true, 3, &good, sizeof(good), row));
+    is("an offer of the host's", !AcceptOffer(false, 0, &good, sizeof(good), row));
+    is("an offer a byte short", !AcceptOffer(false, 3, &good, sizeof(good) - 1, row));
+    coop::net::SkinAnswerPayload answer{};
+    answer.id[0] = 9;
+    answer.take = 1;
+    Id id{};
+    bool taken = false;
+    is("an answer", AcceptAnswer(true, 0, &answer, sizeof(answer), id, taken) && taken && id[0] == 9);
+    is("an answer on a host", !AcceptAnswer(false, 0, &answer, sizeof(answer), id, taken));
+    is("an answer of a guest's", !AcceptAnswer(true, 2, &answer, sizeof(answer), id, taken));
+    answer.take = 2;
+    is("an answer neither yes nor no", !AcceptAnswer(true, 0, &answer, sizeof(answer), id, taken));
     return pass;
 }
 

@@ -85,13 +85,6 @@ SkinVerdict JudgeSkinRecord(const uint8_t* p, size_t n, coop::net::SkinRecord* o
     return SkinVerdict::Good;
 }
 
-coop::net::SkinRecord AsTaken(coop::net::SkinRecord record, int describedSlot) {
-    if (record.tag != coop::net::kSkinTagServer || describedSlot == 0) return record;
-    record.tag = coop::net::kSkinTagOwn;
-    record.value.clear();
-    return record;
-}
-
 const char* CheckJoinPrefsByte(uint8_t b, Mode mode) {
     if (mode == Mode::Exact && (b & static_cast<uint8_t>(~kJoinPrefsBits)) != 0) return "unknown bits";
     return nullptr;

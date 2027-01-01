@@ -10,9 +10,11 @@
 
 namespace coop::server_skins {
 
-bool AcceptRow(bool isClient, int senderSlot, const void* payload, size_t len, Row& out) {
+namespace {
+
+bool ReadRow(const void* payload, size_t len, Row& out) {
     coop::net::SkinRowPayload p;
-    if (!isClient || senderSlot != 0 || !payload || len != sizeof(p)) return false;
+    if (!payload || len != sizeof(p)) return false;
     std::memcpy(&p, payload, sizeof(p));
     if ((p.flags & static_cast<uint8_t>(~coop::net::kSkinRowGone)) != 0) return false;
     const bool gone = (p.flags & coop::net::kSkinRowGone) != 0;
@@ -30,6 +32,26 @@ bool AcceptRow(bool isClient, int senderSlot, const void* payload, size_t len, R
     row.gone = gone;
     row.title.assign(p.title, p.titleLen);
     out = std::move(row);
+    return true;
+}
+
+}  // namespace
+
+bool AcceptRow(bool isClient, int senderSlot, const void* payload, size_t len, Row& out) {
+    return isClient && senderSlot == 0 && ReadRow(payload, len, out);
+}
+
+bool AcceptOffer(bool isClient, int senderSlot, const void* payload, size_t len, Row& out) {
+    return !isClient && senderSlot > 0 && ReadRow(payload, len, out);
+}
+
+bool AcceptAnswer(bool isClient, int senderSlot, const void* payload, size_t len, Id& id, bool& take) {
+    coop::net::SkinAnswerPayload p;
+    if (!isClient || senderSlot != 0 || !payload || len != sizeof(p)) return false;
+    std::memcpy(&p, payload, sizeof(p));
+    if (p.take > 1) return false;
+    std::memcpy(id.data(), p.id, id.size());
+    take = p.take == 1;
     return true;
 }
 

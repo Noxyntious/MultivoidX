@@ -79,6 +79,11 @@ bool RowStands(std::span<const uint8_t> id) {
     return s && s->rowStands(id);
 }
 
+bool ServerShows() {
+    const ServerSource* const s = Server();
+    return s && s->shows();
+}
+
 Answer AskServer(const std::string& name) {
     const ServerSource* const s = Server();
     return s ? s->ask(name) : Answer{};

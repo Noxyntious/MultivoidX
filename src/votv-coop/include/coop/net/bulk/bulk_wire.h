@@ -53,7 +53,8 @@ inline constexpr uint8_t kReasonMax = 12;
 // only (file_type.h, coop/content_fetch). 5 is the player profile, both ways: meta byte 0 of the host's push is the number
 // of containers that came back empty from a conversion, and bytes 1-4 are a hand-over's serial
 // (coop/items/player_profile_stream). 8 is the photo album's picture, both ways, meta bytes 0-3 its number and the rest zero
-// (coop/photo/album_send). Type 0 is unused.
+// (coop/photo/album_send). 15 is a guest's skin file, client to host only and only when the host asked for it, meta bytes
+// 0-31 its SHA-256 and the rest zero (coop/server_skins). Type 0 is unused.
 inline constexpr uint8_t kTypeSave = 1;
 inline constexpr uint8_t kTypePicture = 2;
 inline constexpr uint8_t kTypeRecord = 3;
@@ -62,6 +63,7 @@ inline constexpr uint8_t kTypeProfile = 5;
 inline constexpr uint8_t kTypeDevHigh = 6;
 inline constexpr uint8_t kTypeDevLow = 7;
 inline constexpr uint8_t kTypeAlbum = 8;
+inline constexpr uint8_t kTypeGuestSkin = 15;
 
 // Which of the three messages a send callback is handed (the session maps them to its reliable kinds).
 enum class WireKind : uint8_t { Begin, Chunk, End };

@@ -38,7 +38,8 @@ void LastPeerLeft() {
 
 void Row(coop::net::ReliableKind kind, int senderSlot, bool isClient, const void* payload, size_t len) {
     for (const Lane& lane : g_lanes)
-        if (lane.onRow && lane.rowKind == kind) lane.onRow(kind, senderSlot, isClient, payload, len);
+        if (lane.onRow && (lane.rowKind == kind || lane.moreKinds[0] == kind || lane.moreKinds[1] == kind))
+            lane.onRow(kind, senderSlot, isClient, payload, len);
 }
 
 }  // namespace coop::content_policy::content_lanes

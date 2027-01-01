@@ -1892,14 +1892,21 @@ enum class ReliableKind : uint16_t {
     // so it is sent pre-world too: a loading guest may talk. Host authored: a client's copy is refused at the host's
     // receive edge; never relayed. Late join: none, it answers an act. ChatAnswerPayload.
     ChatAnswer = 459,
-    // HOST->CLIENTS: the skin file the host wears and gives out, or its row taken back (SkinRowPayload,
-    // coop/server_skins). To all when the file is picked, to a joiner at its world-ready. The file is asked for by
+    // HOST->CLIENTS: a skin file the host gives out, its own or a guest's, or its row taken back (SkinRowPayload,
+    // coop/server_skins). To all when the file is picked or came, to a joiner at its world-ready. The file is asked for by
     // FileWant. Never relayed; not pre-world.
     SkinRow = 460,
     // HOST->CLIENTS: a song of the host's radio folder, or its row taken back (RadioSongRowPayload, coop/radio_songs). To
     // all when the folder is read and a file came or went, to a joiner at its world-ready. The file is asked for by
     // FileWant. Never relayed; not pre-world. MultivoidX's own: its numbers start at 1000, clear of Multivoid's.
     RadioSongRow = 1000,
+    // CLIENT->HOST: the skin file the sender wears and lets the others have, or that it gives none out any more: a
+    // SkinRowPayload read by the same rules (coop/server_skins). Once its world is up, and at each change. The host asks for
+    // the file, checks it and then names it to all by a SkinRow of its own. Never relayed; not pre-world.
+    SkinOffer = 1001,
+    // HOST->ONE CLIENT: the answer to its SkinOffer: send that file now, a GuestSkin stream of the bulk transfer, or the
+    // host does not take it (SkinAnswerPayload). Never relayed; not pre-world.
+    SkinAnswer = 1002,
     // A prop that ends by its own act (coop/props/self_end). CLIENT->HOST: its copy's contact, the blast the host is to
     // run, or its answer to the host's question. HOST->CLIENT: the question, whether this player sees an impostor. A
     // client takes the question alone, the host the rest. Never relayed; not pre-world; the Default lane, so its
@@ -3366,7 +3373,7 @@ struct PrinterModelRowPayload {
     uint32_t bytes;   // 4
 };
 static_assert(sizeof(PrinterModelRowPayload) == 44, "PrinterModelRowPayload must be 44 bytes");
-// SkinRow. The skin file the host wears and gives out: the file's SHA-256, its length and its title. A guest takes it from
+// SkinRow. A skin file the host gives out, its own or a guest's: the file's SHA-256, its length and its title. A guest takes it from
 // the host alone, of exactly this size, with no flag but kSkinRowGone, a title of 1 to 48 bytes of UTF-8 with zeros behind
 // it and a length of 1 byte to the skin file's bound; with kSkinRowGone the row of that id is taken back, and the length
 // and the title are zero (coop/server_skins/skin_row).
@@ -3380,6 +3387,12 @@ struct SkinRowPayload {
     char     title[kSkinTitleBytes];  // 48
 };
 static_assert(sizeof(SkinRowPayload) == 86, "SkinRowPayload must be 86 bytes");
+// SkinAnswer. The SHA-256 a guest's SkinOffer named, and `take` 1 to have its file sent, 0 when the host does not take it.
+struct SkinAnswerPayload {
+    uint8_t id[32];  // 32
+    uint8_t take;    // 1
+};
+static_assert(sizeof(SkinAnswerPayload) == 33, "SkinAnswerPayload must be 33 bytes");
 // RadioSongRow. A song of the host's radio folder: the file's SHA-256, its track as a MediaDeviceState names it
 // (ue_wrap/world/media_device, TrackId), its length and its name. A guest takes it from the host alone, of exactly this
 // size, with no flag but kRadioSongGone, a track, a name of 1 to 80 bytes of UTF-8 with zeros behind it and a length of 1

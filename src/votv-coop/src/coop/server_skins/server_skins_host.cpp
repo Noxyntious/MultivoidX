@@ -1,7 +1,7 @@
-// coop/server_skins/server_skins_host.cpp -- the host's side (see coop/server_skins/server_skins.h): the one file given
-// out, the row guests are told and the bytes they get.
+// coop/server_skins/server_skins_host.cpp -- this player's own file (see coop/server_skins/server_skins.h): the one
+// given out, the row the others are told, or a guest's host is, and the bytes they get.
 //
-// The pick is judged when it changes, when a walk of the skin folder ends and when hosting starts, and at no other time.
+// The pick is judged when it changes, when a walk of the skin folder ends and when a session starts, and at no other time.
 // While the folder is being walked the last judged file of the same pick stands; a pick not judged yet keeps the host's
 // word that its list is whole waiting. The file is read and hashed again on the skin worker before it is given out, so
 // only the bytes the row names leave this PC.
@@ -10,6 +10,7 @@
 
 #include "coop/content_policy/host_offer.h"
 #include "coop/dev/server_skin_red.h"  // [dev] what the drill breaks or holds
+#include "coop/net/bulk/bulk_send.h"
 #include "coop/net/session.h"
 #include "coop/net/sha256.h"
 #include "coop/notice/hint_feed.h"
@@ -62,7 +63,9 @@ Offer g_offer;
 std::string g_pick;          // the pick judged, or waiting to be
 bool g_judged = false;       // that pick has been judged once
 bool g_adult = false;        // and it is an adult file
-bool g_hosting = false;      // hosting was seen to start
+bool g_active = false;       // a session was seen to start
+bool g_listEnded = false;    // guest: the host's world takes an offer
+Id g_untaken{};              // guest: the pick's file, when the host does not take it
 bool g_unsent = false;       // the row did not leave: tried again
 bool g_heldByDrill = false;  // [dev] a judgement waits for the drill
 bool g_goneOwed = false;     // the row of a file taken off at a pick goes after the record
@@ -73,23 +76,30 @@ bool g_saidShared = false, g_saidAdult = false;  // once a session
 uint32_t g_sharedLines = 0, g_adultLines = 0;
 
 bool HostingNow() { return g_session && g_session->running() && g_session->role() == N::Role::Host; }
+bool GuestNow() { return g_session && g_session->role() == N::Role::Client && g_session->connected(); }
+bool InSession() { return HostingNow() || GuestNow(); }
 
-// To every guest whose world is up. With none there is nothing to send: a joiner gets the row with its join.
+// Somebody is there to be told: a guest whose world is up, or for a guest the host.
+bool AnyoneThere() { return HostingNow() ? g_session->AnyWorldReadyPeer() : GuestNow() && g_listEnded; }
+
+N::ReliableKind RowKind() { return HostingNow() ? N::ReliableKind::SkinRow : N::ReliableKind::SkinOffer; }
+
+// To every guest whose world is up, or to the host. With none there is nothing to send: a joiner gets the row with its
+// join, and a guest offers once the host's list has ended.
 void SendRow() {
     g_unsent = false;
-    if (!g_offer.on || !HostingNow() || !g_session->AnyWorldReadyPeer()) return;
+    if (!g_offer.on || !AnyoneThere()) return;
     const N::SkinRowPayload p = RowPayload(g_offer.id, g_offer.bytes, g_offer.title);
-    g_unsent = !g_session->SendReliable(N::ReliableKind::SkinRow, &p, sizeof(p));
+    g_unsent = !g_session->SendReliable(RowKind(), &p, sizeof(p));
 }
 
-void SendGone(const Id& id) {
-    if (!HostingNow()) return;
-    const N::SkinRowPayload p = GonePayload(id);
-    g_session->SendReliable(N::ReliableKind::SkinRow, &p, sizeof(p));
+// The row of a file this player took off goes, unless a guest's file of the same bytes keeps it.
+void SendOwnGone(const Id& id) {
+    if (!HostingNow() || !uploads::Has(id)) SendGone(id);
 }
 
-// The offer becomes `next`. A new file: its row, then the record that names it. A file taken off: the record, then the
-// row taken back. `inPick`: the body's owner is composing the record of a pick and announces it itself.
+// The offer becomes `next`. A new file: its row, then the record that names it. The one before: the record, then its row
+// taken back. `inPick`: the body's owner is composing the record of a pick and announces it itself.
 void Set(Offer next, bool inPick) {
     if (next.on == g_offer.on && (!next.on || next.id == g_offer.id)) {
         if (next.on) g_offer.path = std::move(next.path);  // the same bytes under another file name
@@ -104,18 +114,18 @@ void Set(Offer next, bool inPick) {
     if (g_offer.on) {
         UE_LOGI("server_skins: a skin file of %u bytes is given out", g_offer.bytes);
         SendRow();
-        if (!inPick) LB::RemakeRecord();
-    } else if (had) {
+    } else {
         UE_LOGI("server_skins: no skin file is given out");
-        if (inPick) {
-            g_goneOwed = true;
-            g_gone = was;
-        } else {
-            LB::RemakeRecord();
-            SendGone(was);
-        }
     }
-    if (had != g_offer.on) CP::host_offer::NotifyHostOfferChanged();
+    if (!inPick) LB::RemakeRecord();
+    if (had && inPick) {
+        g_goneOwed = true;
+        g_gone = was;
+    } else if (had) {
+        SendOwnGone(was);
+    }
+    guest::OwnChanged(g_offer.id, g_offer.title);
+    if (HostingNow() && had != g_offer.on) CP::host_offer::NotifyHostOfferChanged();
 }
 
 // What the pick `pick` makes the offer: its file when the library holds it as ready and not adult, else nothing.
@@ -124,6 +134,7 @@ void Judge(const std::string& pick, bool inPick) {
         g_pick = pick;
         g_judged = false;
         g_adult = false;
+        g_untaken = {};
     }
     if (Red::Is(Red::Arm::HoldWalk)) {
         g_heldByDrill = true;
@@ -137,7 +148,7 @@ void Judge(const std::string& pick, bool inPick) {
         const bool has = LIB::Find(pick, found, &path);
         if (has && found.state == LIB::State::Ready) {
             g_adult = found.adult;
-            if (!found.adult || Red::Is(Red::Arm::ListAdult))
+            if ((!found.adult || Red::Is(Red::Arm::ListAdult)) && found.id != g_untaken)
                 next = Offer{true, found.id, found.bytes, std::move(found.title), std::move(path)};
         } else if (walking && !W::Stopping() && !(has && found.state == LIB::State::Refused)) {
             // Not judged yet. What was judged of this same pick stands until the walk ends.
@@ -149,18 +160,19 @@ void Judge(const std::string& pick, bool inPick) {
     Set(std::move(next), inPick);
 }
 
-// Hosting starts: the pick is judged anew, its folder read again.
+// A session starts, hosted or joined: the pick is judged anew, its folder read again.
 void Start() {
     const std::string pick = LB::LocalSkinName();
     if (SK::IsFileSkin(pick)) LIB::Refresh(pick);
     Judge(pick, false);
 }
 
-// Once a session each, when somebody is there: that a guest can download the file, or that an adult one stays here.
+// Once a session each, when somebody is there: that the others can download the file, or that an adult one stays here. A
+// guest is told the first when its host asks for the file (OnAnswer).
 void TellOnce(N::Session& s) {
     const bool shared = g_offer.on && !g_saidShared, adult = g_adult && !g_saidAdult;
-    if ((!shared && !adult) || !s.AnyWorldReadyPeer()) return;
-    if (shared) {
+    if ((!shared && !adult) || !AnyoneThere()) return;
+    if (shared && s.role() == N::Role::Host) {
         g_saidShared = true;
         ++g_sharedLines;
         coop::hint_feed::Say(l10n::T("Guests can download the skin file you wear, to see you in it."),
@@ -176,6 +188,13 @@ void TellOnce(N::Session& s) {
 
 void OnRead(const Id& id, uint32_t generation, BytesPtr bytes) {
     if (generation != g_generation || !g_read.out || g_read.id != id) return;
+    if (bytes && !HostingNow()) {  // a guest's own, which its host asked for
+        g_read = {};
+        uint8_t meta[N::bulk::kMetaBytes] = {};
+        std::memcpy(meta, id.data(), id.size());
+        N::bulk::Send(0, N::bulk::kTypeGuestSkin, meta, std::move(bytes));
+        return;
+    }
     if (bytes) {
         g_read.out = false;
         g_read.bytes = std::move(bytes);
@@ -186,6 +205,27 @@ void OnRead(const Id& id, uint32_t generation, BytesPtr bytes) {
     g_read = {};
     Set({}, false);
     LIB::Refresh(g_pick);
+}
+
+// Reads the file again on the worker and hashes it, for OnRead.
+void StartRead(const Id& id, const fs::path& path) {
+    g_read = Read{id, true, nullptr};
+    W::Post(W::Queue::Make, [id, path, generation = g_generation] {
+        struct Back {  // told however the job ends
+            Id id;
+            uint32_t generation;
+            BytesPtr bytes;
+            ~Back() {
+                ue_wrap::game_thread::Post([id = id, generation = generation, bytes = bytes] {
+                    OnRead(id, generation, bytes);
+                });
+            }
+        } back{id, generation, nullptr};
+        auto data = std::make_shared<Bytes>();
+        Id now{};
+        if (LIB::ReadBytes(path, *data) == LIB::Read::Ok && N::Sha256(data->data(), data->size(), now.data()) && now == id)
+            back.bytes = std::move(data);
+    });
 }
 
 // [dev] The drill's red arm: any ready file of the folder is given out, not the worn one alone.
@@ -203,18 +243,52 @@ bool Offered(const Id& id) { return HostingNow() && g_offer.on && g_offer.id == 
 
 void Tick(coop::net::Session& session) {
     g_session = &session;
-    const bool hosting = HostingNow();
-    if (hosting != g_hosting) {
-        g_hosting = hosting;
-        if (hosting) Start();
+    const bool active = InSession();
+    if (active != g_active) {
+        g_active = active;
+        if (active) Start();
     }
-    if (!hosting) return;
+    if (!active) return;
     if (g_heldByDrill && !Red::Is(Red::Arm::HoldWalk)) {
         g_heldByDrill = false;
         Judge(LB::LocalSkinName(), false);
     }
     if (g_unsent) SendRow();
     TellOnce(session);
+}
+
+void OnListEnd() {
+    if (!GuestNow()) return;
+    g_listEnded = true;
+    SendRow();
+}
+
+void WorldReplaced() { g_listEnded = false; }  // a guest's world: the host's list comes again
+
+void OnAnswer(const Id& id, bool take) {
+    if (!GuestNow() || !g_offer.on || g_offer.id != id) return;
+    if (!take) {
+        UE_LOGI("server_skins: the host does not take this player's skin file");
+        g_untaken = id;
+        Set({}, false);
+        return;
+    }
+    if (!g_read.out) StartRead(id, g_offer.path);
+    if (g_saidShared) return;
+    g_saidShared = true;
+    ++g_sharedLines;
+    coop::hint_feed::Say(l10n::T("The other players here can download the skin file you wear, to see you in it."),
+                         coop::hint_feed::Kind::Notice);
+}
+
+bool Hosting() { return HostingNow(); }
+bool Wears(const Id& id) { return g_offer.on && g_offer.id == id && InSession(); }
+const Id& OwnId() { return g_offer.id; }
+
+void SendGone(const Id& id) {
+    if (!AnyoneThere()) return;
+    const N::SkinRowPayload p = GonePayload(id);
+    g_session->SendReliable(RowKind(), &p, sizeof(p));
 }
 
 void SendJoin(int slot) {
@@ -237,36 +311,40 @@ void Clear() {
     ++g_generation;
     g_read = {};
     g_pick.clear();
-    g_judged = g_adult = g_hosting = g_unsent = g_heldByDrill = g_goneOwed = false;
+    g_untaken = {};
+    g_listEnded = false;
+    guest::OwnChanged({}, {});
+    g_judged = g_adult = g_active = g_unsent = g_heldByDrill = g_goneOwed = false;
     g_saidShared = g_saidAdult = false;
     if (had) CP::host_offer::NotifyHostOfferChanged();
 }
 
 void OnPicked(const std::string& name) {
-    if (g_hosting) Judge(name, true);
+    if (g_active) Judge(name, true);
 }
 
 void OnAnnounced() {
     if (!g_goneOwed) return;
     g_goneOwed = false;
-    SendGone(g_gone);
+    SendOwnGone(g_gone);
 }
 
 void OnWalkEnd() {
-    if (g_hosting) Judge(LB::LocalSkinName(), false);
+    if (g_active) Judge(LB::LocalSkinName(), false);
 }
 
 std::string SharedId(const std::string& name) {
-    if (!HostingNow() || !g_offer.on || SK::FileSkinName(g_offer.id) != name) return {};
+    if (!InSession() || !g_offer.on || SK::FileSkinName(g_offer.id) != name) return {};
     return std::string(reinterpret_cast<const char*>(g_offer.id.data()), g_offer.id.size());
 }
 
 bool OnlyMine(const std::string& name) {
-    return !HostingNow() || (!LIB::Walking() && g_judged && name == g_pick && !g_adult);
+    return !InSession() || (!LIB::Walking() && g_judged && name == g_pick && !g_adult);
 }
 
 uint32_t SizeOf(const Id& id) {
     if (Offered(id)) return g_offer.bytes;
+    if (const BytesPtr guests = HostingNow() ? uploads::BytesOf(id) : nullptr) return static_cast<uint32_t>(guests->size());
     uint32_t bytes = 0;
     fs::path path;
     return InLibrary(id, bytes, path) ? bytes : 0;
@@ -275,6 +353,7 @@ uint32_t SizeOf(const Id& id) {
 CF::Ready ReadyOf(const Id& id) {
     uint32_t size = 0;
     fs::path path;
+    if (HostingNow() && uploads::Has(id)) return CF::Ready::Yes;  // in memory
     if (Offered(id)) path = g_offer.path;
     else if (!InLibrary(id, size, path)) return CF::Ready::Gone;
     if (Red::Is(Red::Arm::HoldServe)) return CF::Ready::Reading;
@@ -282,40 +361,25 @@ CF::Ready ReadyOf(const Id& id) {
         if (g_read.bytes) return CF::Ready::Yes;
         if (g_read.out) return CF::Ready::Reading;
     }
-    g_read = Read{id, true, nullptr};
-    W::Post(W::Queue::Make, [id, path, generation = g_generation] {
-        struct Back {  // told however the job ends
-            Id id;
-            uint32_t generation;
-            BytesPtr bytes;
-            ~Back() {
-                ue_wrap::game_thread::Post([id = id, generation = generation, bytes = bytes] {
-                    OnRead(id, generation, bytes);
-                });
-            }
-        } back{id, generation, nullptr};
-        auto data = std::make_shared<Bytes>();
-        Id now{};
-        if (LIB::ReadBytes(path, *data) == LIB::Read::Ok && N::Sha256(data->data(), data->size(), now.data()) && now == id)
-            back.bytes = std::move(data);
-    });
+    StartRead(id, path);
     return CF::Ready::Reading;
 }
 
 BytesPtr BytesOf(const Id& id) {
+    if (BytesPtr guests = uploads::BytesOf(id)) return guests;
     if (g_read.id != id || !g_read.bytes) return {};
     BytesPtr bytes = std::move(g_read.bytes);
     g_read = {};
     return bytes;
 }
 
-bool HasOffer() { return g_offer.on; }
+bool HasOffer() { return HostingNow() && (g_offer.on || uploads::Any()); }
 
 bool AllAnnounced() {
     if (!HostingNow()) return true;
-    if (!g_hosting) return false;  // the pick has not been looked at yet
+    if (!g_active) return false;  // the pick has not been looked at yet
     if (!g_judged && !W::Stopping() && !Red::Is(Red::Arm::IgnoreWalk)) return false;
-    return !g_unsent;
+    return !g_unsent && uploads::AllSent();
 }
 
 bool Entry(Id& id) {

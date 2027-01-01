@@ -67,22 +67,6 @@ Bytes Tail(size_t nick, const Bytes& record, uint8_t prefs, uint8_t has = 0) {
     return b;
 }
 
-// A server skin's id is taken from the host about itself alone.
-int AsTakenCases(const char*& first, int& total) {
-    const coop::net::SkinRecord server{2, coop::net::kSkinTagServer, std::string(32, 'i')};
-    const coop::net::SkinRecord own{2, coop::net::kSkinTagOwn, {}};
-    int pass = 0;
-    const auto take = [&](const char* what, const coop::net::SkinRecord& got, const coop::net::SkinRecord& want) {
-        ++total;
-        if (got == want) ++pass;
-        else if (!first) first = what;
-    };
-    take("a server skin of the host's stays", AsTaken(server, 0), server);
-    take("a server skin said of a guest is its own", AsTaken(server, 1), own);
-    take("a shipped skin of a guest stays", AsTaken({2, 0, {}}, 3), {2, 0, {}});
-    return pass;
-}
-
 // One case of the judge: the bytes, the verdict, the bytes consumed, and what the record read is.
 struct JudgeCase {
     const char* what;
@@ -269,7 +253,6 @@ bool RunSelftest() {
         else if (!firstFail) firstFail = "a value with tag 0 is not written";
         int total = static_cast<int>(cases.size() + judged.size() + records.size()) + 1;
         pass += there;
-        pass += AsTakenCases(firstFail, total);
         verdict = firstFail == nullptr;
         if (verdict) UE_LOGI("player_prefs_wire selftest: %d/%d PASS", pass, total);
         else UE_LOGE("player_prefs_wire selftest FAIL: %s (%d of %d passed)", firstFail, pass, total);

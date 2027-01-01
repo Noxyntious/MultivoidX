@@ -1,5 +1,5 @@
-// coop/server_skins/skin_row.h -- the SkinRow message: the judgment of a row at a guest's receive edge and the two the host
-// writes. Pure: bytes in, a verdict out, no engine and no session, so the handler and the boot selftest read one rule.
+// coop/server_skins/skin_row.h -- the SkinRow, SkinOffer and SkinAnswer messages: the judgment of each at the receive edge and
+// the rows that are written. Pure: bytes in, a verdict out, no engine and no session, so the handler and the boot selftest read one rule.
 
 #pragma once
 
@@ -25,6 +25,12 @@ struct Row {
 // kSkinTitleBytes bytes of UTF-8 with zeros behind it and a length of 1 to the skin file's bound; a GONE row has neither.
 // Nothing of the payload is used when it answers false.
 bool AcceptRow(bool isClient, int senderSlot, const void* payload, size_t len, Row& out);
+
+// A guest's SkinOffer as the host takes it: the same rules, from a guest alone.
+bool AcceptOffer(bool isClient, int senderSlot, const void* payload, size_t len, Row& out);
+
+// The host's SkinAnswer as a guest takes it: from the host alone, of exactly its size, `take` 0 or 1.
+bool AcceptAnswer(bool isClient, int senderSlot, const void* payload, size_t len, Id& id, bool& take);
 
 // The row of a file the host gives out; `title` is cut at kSkinTitleBytes on a character boundary.
 coop::net::SkinRowPayload RowPayload(const Id& id, uint32_t bytes, const std::string& title);

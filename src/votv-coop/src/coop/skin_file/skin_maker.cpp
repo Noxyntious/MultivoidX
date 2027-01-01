@@ -73,7 +73,7 @@ struct Job {
     std::string name;
     fs::path file;
     std::shared_ptr<Work> work;            // null until the worker has it
-    std::shared_ptr<const Skin> given;     // the server's skin, which has no file here
+    std::shared_ptr<const Skin> given;     // a server's skin, which has no file here
     bool orphaned = false;                 // the server's row went during the build: a failure of it is not kept
 };
 
@@ -91,9 +91,12 @@ std::array<std::string, kKept> g_recent;   // the skins kept from collection, ne
 std::map<std::string, Failure> g_failed;
 std::deque<std::string> g_queue;
 std::optional<Job> g_job;
-std::shared_ptr<const Skin> g_want;        // the server's skin asked for and not started
-std::string g_wantName;                    // and its name
-std::optional<std::pair<std::string, Failure>> g_serverFailed;  // the server's skin that failed, by name
+struct Want {
+    std::string name;
+    std::shared_ptr<const Skin> skin;
+};
+std::deque<Want> g_wants;                  // the server's skins asked for and not started
+std::map<std::string, Failure> g_serverFailed;  // those that failed, by name
 clock::time_point g_serverStarted{};
 std::shared_ptr<const SK::SkeletonData> g_skeleton;
 bool g_noSkeleton = false;                 // the skeleton was not read in this world
@@ -110,7 +113,8 @@ void TakeWorldChange() {
     g_worldChanged = false;
     g_noSkeleton = false;
     for (auto it = g_failed.begin(); it != g_failed.end();) it = it->second.world ? g_failed.erase(it) : ++it;
-    if (g_serverFailed && g_serverFailed->second.world) g_serverFailed.reset();
+    for (auto it = g_serverFailed.begin(); it != g_serverFailed.end();)
+        it = it->second.world ? g_serverFailed.erase(it) : ++it;
 }
 
 std::wstring Hex(const std::array<uint8_t, 32>& id) {
@@ -227,7 +231,7 @@ void Fail(const std::string& why, bool world) {
     UE_LOGW("skin_maker: %s could not be made: %s", g_job->name.c_str(), why.c_str());
     const bool server = g_job->given != nullptr;
     if (!server) g_failed[g_job->name] = Failure{world};
-    else if (!g_job->orphaned) g_serverFailed = std::make_pair(g_job->name, Failure{world});
+    else if (!g_job->orphaned) g_serverFailed[g_job->name] = Failure{world};
     g_job.reset();
     if (server) FS::ServerSkinChanged(FS::ServerChange::Failed);
 }
@@ -340,15 +344,15 @@ void StepSkeleton() {
     Post();
 }
 
-// The next queued skin that the library still holds as ready; with none, the server's, at its pace.
+// The next queued skin that the library still holds as ready; with none, the oldest asked for of the server's, at their pace.
 void Start() {
     if (g_queue.empty()) {
-        if (g_made.count(g_wantName)) {  // the same bytes were built for this player's own
-            g_want.reset();
+        if (g_made.count(g_wants.front().name)) {  // the same bytes were built for this player's own
+            g_wants.pop_front();
         } else if (clock::now() - g_serverStarted >= kServerPace) {
             g_serverStarted = clock::now();
-            g_job = Job{g_wantName, {}, nullptr, std::move(g_want)};
-            g_want.reset();
+            g_job = Job{std::move(g_wants.front().name), {}, nullptr, std::move(g_wants.front().skin)};
+            g_wants.pop_front();
         }
         return;
     }
@@ -404,25 +408,25 @@ FS::Answer AskServer(const std::shared_ptr<const Skin>& skin) {
     const std::string name = coop::skins::FileSkinName(skin->id);
     FS::Answer made;
     if (Alive(name, made)) return made;
-    if (g_serverFailed && g_serverFailed->first == name) return {FS::Wearable::No};
-    if (!g_job || g_job->name != name) {
-        g_want = skin;
-        g_wantName = name;
-    }
+    if (g_serverFailed.count(name)) return {FS::Wearable::No};
+    const bool queued = std::any_of(g_wants.begin(), g_wants.end(), [&name](const Want& w) { return w.name == name; });
+    if (!queued && (!g_job || g_job->name != name)) g_wants.push_back({name, skin});
     return {FS::Wearable::Making};
 }
 
-void ForgetServer() {
+void ForgetServer(const std::string& name) {
     UE_ASSERT_GAME_THREAD("skin_maker::ForgetServer");
-    g_want.reset();
-    g_serverFailed.reset();
-    if (g_job && g_job->given) g_job->orphaned = true;
+    const auto its = [&name](const std::string& other) { return name.empty() || other == name; };
+    g_wants.erase(std::remove_if(g_wants.begin(), g_wants.end(), [&](const Want& w) { return its(w.name); }), g_wants.end());
+    if (name.empty()) g_serverFailed.clear();
+    else g_serverFailed.erase(name);
+    if (g_job && g_job->given && its(g_job->name)) g_job->orphaned = true;
 }
 
 void Tick() {
     UE_ASSERT_GAME_THREAD("skin_maker::Tick");
     if (!g_job) {
-        if (!g_queue.empty() || g_want) Start();
+        if (!g_queue.empty() || !g_wants.empty()) Start();
         return;
     }
     TakeWorldChange();
@@ -440,7 +444,7 @@ void Tick() {
 
 bool Busy() {
     UE_ASSERT_GAME_THREAD("skin_maker::Busy");
-    return g_job.has_value() || !g_queue.empty() || g_want != nullptr;
+    return g_job.has_value() || !g_queue.empty() || !g_wants.empty();
 }
 
 void ForgetFailures() {

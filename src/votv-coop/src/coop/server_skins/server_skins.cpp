@@ -28,45 +28,64 @@ namespace FS = coop::file_skins;
 
 bool g_worldListening = false;                     // game thread: taken on the first ticks, not at boot
 
-// A guest's row goes with its world: a join sends it again. A host's offer stands.
-void OnWorldReplaced() noexcept { detail::guest::WorldReplaced(); }
+// A guest's rows go with its world: a join sends them again. A host's files stand.
+void OnWorldReplaced() noexcept {
+    detail::guest::WorldReplaced();
+    detail::host::WorldReplaced();
+}
 
 void OnPolicyChange(CP::Kind kind) {
     if (kind != CP::Kind::Skins) return;
-    if (!CP::MayShow(kind)) coop::skin_file::maker::ForgetServer();  // a build queued and not started is let go
+    if (!CP::MayShow(kind)) coop::skin_file::maker::ForgetServer({});  // a build queued and not started is let go
     FS::ServerSkinChanged(FS::ServerChange::Row);                     // whether it may be shown moved
 }
 
 // ---- the kind's lane (coop/content_policy/content_lanes) ----
 
-// Each tick: hosting's start, a row still to send and the tally.
+// Each tick: a session's start, what is still to send, a host's asks of its guests and the tally.
 void LaneTick(coop::net::Session& session) {
     if (!g_worldListening) g_worldListening = ue_wrap::world_identity::AddWorldChangeListener(&OnWorldReplaced);
     detail::host::Tick(session);
+    if (detail::host::Hosting()) detail::uploads::Tick(session);
     detail::guest::Tally().Flush(coop::net::RefusalTally::Clock::now());
 }
 
-// The session ended, on either side: the offer, the row and the skin received go.
+// A joiner's world is up: every file given out is named to it.
+void LaneJoin(int slot) {
+    detail::host::SendJoin(slot);
+    detail::uploads::SendJoin(slot);
+}
+
+// The session ended, on either side: the offers, the rows and the skins received go.
 void LaneSessionEnd() {
+    detail::uploads::Clear();
+    detail::guest::Clear();  // before the own file goes, which would ask for the rows left
     detail::host::Clear();
-    detail::guest::Clear();
     detail::guest::Tally().Clear();
     coop::local_body::RemakeRecord();  // the file is given out no more
 }
 
-// SkinRow as it arrived, judged here before any use.
-void LaneRow(coop::net::ReliableKind, int senderSlot, bool isClient, const void* payload, size_t len) {
+// A SkinRow, SkinOffer or SkinAnswer as it arrived, judged here before any use.
+void LaneRow(coop::net::ReliableKind kind, int senderSlot, bool isClient, const void* payload, size_t len) {
+    using Kind = coop::net::ReliableKind;
     Row row;
-    if (!AcceptRow(isClient, senderSlot, payload, len, row)) {
+    Id id{};
+    bool take = false;
+    const bool good = kind == Kind::SkinRow     ? AcceptRow(isClient, senderSlot, payload, len, row)
+                      : kind == Kind::SkinOffer ? AcceptOffer(isClient, senderSlot, payload, len, row)
+                                                : AcceptAnswer(isClient, senderSlot, payload, len, id, take);
+    if (!good) {
         detail::guest::Tally().Note(static_cast<uint8_t>(senderSlot >= 0 && senderSlot <= UINT8_MAX ? senderSlot : 0),
-                     "a skin row the wrong way, of the wrong length or out of bounds",
+                     "a skin message the wrong way, of the wrong length or out of bounds",
                      coop::net::RefusalTally::Clock::now());
         return;
     }
-    detail::guest::OnRow(row);
+    if (kind == Kind::SkinRow) detail::guest::OnRow(row);
+    else if (kind == Kind::SkinOffer) detail::uploads::OnOffer(senderSlot, row);
+    else detail::host::OnAnswer(id, take);
 }
 
-// The host's offer is judged again when the folder has been walked.
+// This player's file is judged again when the folder has been walked.
 void OnSkinNews(coop::skin_file::library::News news) {
     if (news == coop::skin_file::library::News::WalkEnd) detail::host::OnWalkEnd();
 }
@@ -90,16 +109,20 @@ void Install() {
     CP::OnChange(&OnPolicyChange);
     CP::content_lanes::Lane lane;
     lane.tick = &LaneTick;
-    lane.sendJoin = &detail::host::SendJoin;              // the row that stands
+    lane.sendJoin = &LaneJoin;
+    lane.onListEnd = &detail::host::OnListEnd;            // a guest offers its own file
     lane.onSessionEnd = &LaneSessionEnd;
     lane.onLastPeerLeft = &detail::host::OnLastPeerLeft;  // what the host offers stays
     lane.rowKind = coop::net::ReliableKind::SkinRow;
+    lane.moreKinds[0] = coop::net::ReliableKind::SkinOffer;
+    lane.moreKinds[1] = coop::net::ReliableKind::SkinAnswer;
     lane.onRow = &LaneRow;
     CP::content_lanes::Register(CP::Kind::Skins, lane);
     FS::InstallServer({&detail::host::SharedId, &detail::host::OnlyMine, &detail::guest::RowTitle,
-                       &detail::guest::RowStands, &detail::guest::Ask});
+                       &detail::guest::RowStands, &detail::guest::Shows, &detail::guest::Ask});
     coop::local_body::SetPickListener({&detail::host::OnPicked, &detail::host::OnAnnounced});
     coop::skin_file::library::Subscribe(&OnSkinNews);
+    detail::uploads::Install();
 }
 
 namespace dev {

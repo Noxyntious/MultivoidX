@@ -4589,10 +4589,6 @@ msgstr "房主的游戏无法生成那个物品。"
 msgid "The host's game has no such event."
 msgstr "房主的游戏里没有这个事件。"
 
-#: src/ui/content_offer_dialog.cpp
-msgid "The host's own skin. Without it you see the host's backup skin."
-msgstr "房主自己的皮肤。没有它，你看到的是房主的备用皮肤。"
-
 #: src/coop/net/end_reason.cpp
 msgid "The host's world arrived damaged and could not be used."
 msgstr "收到的房主世界已损坏，无法使用。"
@@ -4727,6 +4723,10 @@ msgstr "你接收到的下一个信号显示两艘 Ariral 飞船和一条奇怪�
 #: src/coop/dev/event_trigger.cpp
 msgid "The next signal you catch shows two ariral ships and alien writing."
 msgstr "你接收到的下一个信号显示两艘 Ariral 飞船和外星文字。"
+
+#: src/coop/server_skins/server_skins_host.cpp
+msgid "The other players here can download the skin file you wear, to see you in it."
+msgstr "这里的其他玩家可以下载你正在使用的皮肤文件，从而看到你使用该皮肤的样子。"
 
 #: src/coop/comms/mute_notice.cpp
 msgid "The others will see your new name when the mute ends."
@@ -4893,6 +4893,10 @@ msgstr "无法把皮肤保存到文件夹。"
 #: src/coop/player/local_body.cpp
 msgid "The skin file you chose is gone or damaged: you wear your backup skin."
 msgstr "你选择的皮肤文件已丢失或损坏，当前使用备用皮肤。"
+
+#: src/ui/content_offer_dialog.cpp
+msgid "The skins the players here wear. Without them you see their backup skins."
+msgstr "这里的玩家正在使用的皮肤。没有这些文件，你看到的是他们的备用皮肤。"
 
 #: src/coop/dev/event_trigger.cpp
 msgid "The sky goes pitch black, then comes back with a black hole in it."

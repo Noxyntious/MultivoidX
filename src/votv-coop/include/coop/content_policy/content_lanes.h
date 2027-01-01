@@ -23,7 +23,8 @@ struct Lane {
     void (*onListEnd)() = nullptr;                        // guest: the host has announced every file it offers
     void (*onSessionEnd)() = nullptr;                     // the session ended, on either side
     void (*onLastPeerLeft)() = nullptr;                   // host: the last guest left
-    coop::net::ReliableKind rowKind{};                    // the one message kind onRow takes
+    coop::net::ReliableKind rowKind{};                    // the message kind onRow takes
+    coop::net::ReliableKind moreKinds[2]{};               // and others it takes, a zero for none
     void (*onRow)(coop::net::ReliableKind kind, int senderSlot, bool isClient, const void* payload, size_t len) = nullptr;
 };
 

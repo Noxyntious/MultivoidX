@@ -1,9 +1,10 @@
-// coop/server_skins/server_skins.h -- the skin file the host wears, given to its guests.
+// coop/server_skins/server_skins.h -- the skin files the players wear, given to each other through the host.
 //
-// The host offers one file at a time: the one it wears now, when its own library holds it as ready and not adult. A
-// SkinRow (coop/server_skins/skin_row) names it by id and title, a guest asks for it through coop/content_fetch as for
-// any custom content, and the skin record (coop/net/skin_record) says which player wears it. A guest dresses the host's
-// body from the file it received and from nothing in its own folder. What the body code and the screens ask goes through
+// A player offers one file at a time: the one it wears now, when its own library holds it as ready and not adult. A guest
+// names it to the host (SkinOffer), which asks for it once (SkinAnswer), checks it and holds it while it is worn. A SkinRow
+// (coop/server_skins/skin_row) names each file the host gives out, its own too, by id and title, a guest asks for it
+// through coop/content_fetch as for any custom content, and the skin record (coop/net/skin_record) says who wears it.
+// Another player's body is dressed from the file that came, or from the own folder when this player wears the same one. What the body code and the screens ask goes through
 // coop/player/file_skin_source, so nothing there includes this module. The shape is Source's sprays: a player's own file,
 // named by its hash, that others download and keep (c_te_playerdecal.cpp:182).
 //

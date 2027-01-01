@@ -411,7 +411,6 @@ bool HandleSkinChange(net::Session& session,
                         verdict == pw::SkinVerdict::FalseLayout ? "record malformed" : "record names no skin");
         return true;
     }
-    record = pw::AsTaken(std::move(record), describedSlot);  // before it is stored or passed on
 
     if (session.role() == net::Role::Host) {
         // Forgery guard: a client may only change ITS OWN skin.

@@ -56,7 +56,7 @@ std::string ModelsHelp() {
 
 // A player skin's (?) line.
 std::string SkinsHelp() {
-    return l10n::T("The host's own skin. Without it you see the host's backup skin.");
+    return l10n::T("The skins the players here wear. Without them you see their backup skins.");
 }
 
 // A radio song's (?) line.
