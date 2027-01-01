@@ -34,6 +34,7 @@ set(VOTVCOOP_SOURCES_UE_WRAP_1
     src/ue_wrap/core/hook.cpp
     src/ue_wrap/core/hook_drill.cpp
     src/ue_wrap/core/wine_cpp_error.cpp
+    src/ue_wrap/core/wine_mp3_decoder.cpp
     src/ue_wrap/core/game_thread.cpp
     src/ue_wrap/core/game_thread_wait.cpp
     src/ue_wrap/core/walk_census.cpp

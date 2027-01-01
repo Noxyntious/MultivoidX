@@ -44,6 +44,7 @@
 #include "ue_wrap/core/ufunction_hook.h"
 #include "ue_wrap/core/uobject_listeners.h"
 #include "ue_wrap/core/wine_cpp_error.h"
+#include "ue_wrap/core/wine_mp3_decoder.h"
 #include "ue_wrap/core/world_tick.h"
 #include "ue_wrap/engine/actor_end_play.h"
 #include "ue_wrap/engine/particle_collision.h"
@@ -331,6 +332,8 @@ DWORD WINAPI BootThread(LPVOID rawTag) {
     // Under Wine alone: the library's own throw for a failed thread or mutex call, which Wine leaves a stub no handler survives.
     if (!coop::dev::wine_cpp_error_drill::Red()) ue_wrap::wine_cpp_error::Install();
     coop::dev::wine_cpp_error_drill::Run();
+    // Under Wine alone: before the game makes a radio's player, whose MP3 decoder ends the game when a copy is moved partway.
+    ue_wrap::wine_mp3_decoder::Install();
     // The boot passed: the world checks are owed, and the report says so until they write. The popup that names
     // a game this Multivoid was not made for is armed now, so it shows with the first native screen.
     harness::compat_boot::WritePassed();
